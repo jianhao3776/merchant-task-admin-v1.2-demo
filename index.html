@@ -1,0 +1,2489 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keeta 商家任务配置后台｜极简一期 V1.2 Demo</title>
+  <style>
+    :root {
+      --brand: #ff8a00;
+      --brand-strong: #d96b00;
+      --brand-soft: #fff4e6;
+      --ink: #17202a;
+      --ink-2: #35404b;
+      --muted: #6f7882;
+      --muted-2: #9099a2;
+      --line: #e3e6e8;
+      --line-strong: #cfd4d8;
+      --canvas: #f5f6f4;
+      --surface: #ffffff;
+      --nav: #17212c;
+      --nav-2: #222f3c;
+      --success: #237a52;
+      --success-soft: #eaf6ef;
+      --warning: #946000;
+      --warning-soft: #fff5df;
+      --danger: #b93f45;
+      --danger-soft: #fff0f1;
+      --info: #3f5dac;
+      --info-soft: #edf1ff;
+      --shadow: 0 8px 24px rgba(23, 32, 42, .07);
+      --radius: 12px;
+      --radius-lg: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    html { color-scheme: light; }
+    body {
+      margin: 0;
+      min-width: 1120px;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: Inter, "SF Pro Display", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+      outline: 3px solid rgba(255, 138, 0, .28);
+      outline-offset: 2px;
+    }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); }
+    .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+
+    .review-strip {
+      height: 34px;
+      padding: 0 22px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #10171f;
+      color: #c9d0d7;
+      font-size: 11px;
+    }
+    .review-strip strong { color: #fff; font-size: 12px; }
+    .review-pill {
+      padding: 3px 8px;
+      border: 1px solid rgba(255, 176, 78, .42);
+      border-radius: 999px;
+      background: rgba(255, 138, 0, .12);
+      color: #ffc475;
+      font-weight: 800;
+    }
+    .review-strip .review-right { margin-left: auto; color: #8f9aa5; }
+
+    .shell {
+      min-height: calc(100vh - 34px);
+      display: grid;
+      grid-template-columns: 208px minmax(0, 1fr);
+    }
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: calc(100vh - 34px);
+      padding: 20px 12px;
+      background: var(--nav);
+      color: #d9dfe4;
+      overflow: auto;
+    }
+    .brand {
+      min-height: 54px;
+      padding: 0 10px 17px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .brand-title { font-size: 16px; font-weight: 900; letter-spacing: -.2px; }
+    .brand-sub { margin-top: 5px; color: #8f9aa4; font-size: 10px; letter-spacing: .25px; }
+    .nav-label {
+      margin: 24px 11px 8px;
+      color: #71808d;
+      font-size: 10px;
+      font-weight: 850;
+      letter-spacing: .7px;
+    }
+    .nav-button {
+      width: 100%;
+      min-height: 42px;
+      margin: 3px 0;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: #aeb8c1;
+      cursor: pointer;
+      text-align: left;
+      font-size: 13px;
+    }
+    .nav-button:hover { background: rgba(255,255,255,.05); color: #fff; }
+    .nav-button.active {
+      background: rgba(255, 138, 0, .14);
+      color: #ffc77d;
+      font-weight: 800;
+      box-shadow: inset 3px 0 0 var(--brand);
+    }
+    .sidebar-note {
+      margin: 28px 4px 0;
+      padding: 13px;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 12px;
+      background: rgba(255,255,255,.035);
+      color: #8996a1;
+      font-size: 10px;
+      line-height: 1.65;
+    }
+    .sidebar-note strong { display: block; margin-bottom: 5px; color: #d3d9de; font-size: 11px; }
+
+    .workspace { min-width: 0; }
+    .topbar {
+      height: 66px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+    }
+    .breadcrumb { color: var(--muted); font-size: 12px; }
+    .breadcrumb strong { color: var(--ink); }
+    .top-spacer { margin-left: auto; }
+    .operator {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--nav);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+    }
+    .operator-text { font-size: 11px; line-height: 1.35; }
+    .operator-text strong { display: block; font-size: 12px; }
+
+    .page {
+      width: min(1320px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: 28px 0 60px;
+    }
+    .page-head {
+      margin-bottom: 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+    }
+    .page-head h1 { margin: 0; font-size: 24px; letter-spacing: -.5px; }
+    .page-head p { margin: 7px 0 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .page-actions { margin-left: auto; display: flex; gap: 9px; }
+
+    .btn {
+      min-height: 36px;
+      padding: 0 13px;
+      border: 1px solid var(--line-strong);
+      border-radius: 9px;
+      background: #fff;
+      color: var(--ink-2);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 760;
+    }
+    .btn:hover { border-color: #aeb5bb; background: #fafafa; }
+    .btn-primary { border-color: var(--brand); background: var(--brand); color: #fff; }
+    .btn-primary:hover { border-color: var(--brand-strong); background: var(--brand-strong); }
+    .btn-danger { border-color: #e9bfc2; background: var(--danger-soft); color: var(--danger); }
+    .btn-danger:hover { border-color: var(--danger); background: #ffe7e9; }
+    .btn-ghost { border-color: transparent; background: transparent; }
+    .btn-sm { min-height: 30px; padding: 0 9px; font-size: 11px; }
+    .btn[disabled] { opacity: .48; cursor: not-allowed; }
+
+    .decision-banner {
+      margin-bottom: 16px;
+      padding: 14px 16px;
+      border: 1px solid #ffd39d;
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--brand-soft);
+    }
+    .decision-banner strong { display: block; margin-bottom: 3px; font-size: 12px; }
+    .decision-banner span { color: #7c5b32; font-size: 11px; line-height: 1.6; }
+    .decision-banner .decision-end { margin-left: auto; white-space: nowrap; color: var(--brand-strong); font-weight: 850; }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .panel-head {
+      min-height: 58px;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .panel-head h2 { margin: 0; font-size: 15px; }
+    .panel-head p { margin: 3px 0 0; color: var(--muted); font-size: 10px; }
+    .panel-head .panel-action { margin-left: auto; }
+    .panel-body { padding: 18px; }
+
+    .table-wrap { overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      padding: 12px 14px;
+      background: #fafbfa;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      text-align: left;
+      font-size: 10px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+    td {
+      padding: 15px 14px;
+      border-bottom: 1px solid #edf0f1;
+      vertical-align: middle;
+      font-size: 11px;
+    }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #fffdf9; }
+    .group-name { font-size: 12px; font-weight: 850; }
+    .group-code { margin-top: 4px; color: var(--muted); font-size: 9px; }
+    .scope-summary { line-height: 1.55; }
+    .scope-summary small { display: block; color: var(--muted); font-size: 9px; }
+    .row-actions { display: flex; justify-content: flex-end; gap: 7px; }
+
+    .badge {
+      display: inline-flex;
+      min-height: 23px;
+      padding: 0 8px;
+      border-radius: 999px;
+      align-items: center;
+      font-size: 9px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+    .badge-online { background: var(--success-soft); color: var(--success); }
+    .badge-offline { background: #eef0f1; color: #626c75; }
+    .badge-draft { margin-top: 5px; background: var(--warning-soft); color: var(--warning); }
+    .badge-type { background: var(--info-soft); color: var(--info); }
+    .badge-fixed { background: var(--brand-soft); color: var(--brand-strong); }
+
+    .editor-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 16px;
+      align-items: start;
+    }
+    .editor-main { display: grid; gap: 14px; }
+    .editor-side { position: sticky; top: 84px; display: grid; gap: 12px; }
+    .section-title { margin: 0; font-size: 15px; }
+    .section-desc { margin: 5px 0 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+    .form-grid.one { grid-template-columns: 1fr; }
+    .field label {
+      display: flex;
+      min-height: 18px;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink-2);
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .required { color: var(--danger); }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      min-height: 39px;
+      margin-top: 6px;
+      padding: 8px 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 11px;
+    }
+    .field textarea { min-height: 72px; resize: vertical; }
+    .field input[readonly], .field select[disabled] { background: #f6f7f7; color: #78818a; }
+    .field input:disabled, .field select:disabled, .field textarea:disabled,
+    .condition-row input:disabled, .condition-row select:disabled,
+    .rule-row input:disabled, .rule-row select:disabled {
+      background: #f5f6f6;
+      color: #7f8890;
+      cursor: not-allowed;
+    }
+    .field-help { margin-top: 5px; color: var(--muted); font-size: 9px; line-height: 1.55; }
+    .key-state { margin-left: auto; color: var(--muted); font-size: 9px; font-weight: 650; }
+    .key-state.valid { color: var(--success); }
+    .key-state.invalid { color: var(--danger); }
+
+    .scope-toolbar { margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+    .scope-toolbar span { color: var(--muted); font-size: 10px; }
+    .scope-toolbar .scope-toolbar-end { margin-left: auto; }
+    .condition-row {
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: 46px minmax(180px, 1.2fr) 115px minmax(170px, 1fr) 54px;
+      gap: 8px;
+      align-items: center;
+    }
+    .condition-prefix {
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 850;
+      text-align: center;
+    }
+    .condition-prefix.and {
+      min-height: 26px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      background: #eef1f2;
+      color: #667079;
+    }
+    .condition-row select, .condition-row input {
+      width: 100%;
+      min-height: 36px;
+      padding: 7px 9px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: #fff;
+      font-size: 10px;
+    }
+    .condition-row .remove-condition {
+      min-height: 34px;
+      padding: 0 7px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--danger);
+      cursor: pointer;
+      font-size: 10px;
+    }
+    .scope-result {
+      margin-top: 12px;
+      padding: 11px 12px;
+      border: 1px solid #d8e4ff;
+      border-radius: 9px;
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      background: #f7f9ff;
+      color: #46546d;
+      font-size: 10px;
+    }
+    .scope-result strong { color: var(--info); font-size: 14px; }
+    .task-card {
+      margin-top: 12px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      overflow: hidden;
+    }
+    .task-card-head {
+      min-height: 44px;
+      padding: 0 13px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fafbfa;
+    }
+    .task-index {
+      min-width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      background: var(--nav);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 900;
+    }
+    .task-card-head strong { font-size: 11px; }
+    .task-card-head span { color: var(--muted); font-size: 9px; }
+    .task-card-head .task-lock { margin-left: auto; color: var(--brand-strong); font-weight: 800; }
+    .task-card-head .task-actions { margin-left: auto; display: flex; gap: 5px; }
+    .task-card-head .task-actions .btn { min-width: 30px; }
+    .task-card-body { padding: 13px; }
+    .task-keys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .task-keys.task-basics { grid-template-columns: .72fr 1fr 1fr; }
+    .rule-label { margin: 13px 0 4px; color: var(--ink-2); font-size: 10px; font-weight: 850; }
+    .rule-row {
+      display: grid;
+      grid-template-columns: minmax(200px, 1.5fr) 92px minmax(105px, .7fr) 42px minmax(105px, .7fr) 62px;
+      gap: 8px;
+      align-items: center;
+    }
+    .rule-row + .rule-join { margin-top: 7px; }
+    .rule-row select, .rule-row input {
+      width: 100%;
+      min-height: 36px;
+      padding: 7px 9px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: #fff;
+      font-size: 10px;
+    }
+    .rule-unit { color: var(--muted); font-size: 9px; }
+    .rule-join {
+      width: 42px;
+      min-height: 22px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      background: #eef1f2;
+      color: #667079;
+      font-size: 8px;
+      font-weight: 900;
+    }
+    .data-warning {
+      margin-top: 10px;
+      padding: 9px 10px;
+      border: 1px solid #f0d493;
+      border-radius: 8px;
+      background: var(--warning-soft);
+      color: #765a1d;
+      font-size: 9px;
+      line-height: 1.55;
+    }
+
+    .editor-state-banner {
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border: 1px solid #cbd8fb;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--info-soft);
+      color: #41547f;
+      font-size: 10px;
+      line-height: 1.55;
+    }
+    .editor-state-banner strong { color: var(--info); }
+    .editor-state-banner .btn { margin-left: auto; white-space: nowrap; }
+    .editor-state-banner.editable { border-color: #cfe4d8; background: var(--success-soft); color: #3d6751; }
+    .editor-state-banner.editable strong { color: var(--success); }
+    .task-toolbar { display: flex; align-items: center; gap: 10px; }
+    .task-toolbar .task-count { color: var(--muted); font-size: 10px; }
+    .task-toolbar .btn { margin-left: auto; }
+    .rule-toolbar { margin: 12px 0 5px; display: flex; align-items: center; gap: 8px; }
+    .rule-toolbar .rule-label { margin: 0; }
+    .rule-toolbar span { color: var(--muted); font-size: 9px; }
+    .rule-toolbar .btn { margin-left: auto; }
+    .inline-fields { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .config-box {
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fbfcfb;
+    }
+    .config-box-head { margin-bottom: 9px; display: flex; align-items: center; gap: 8px; }
+    .config-box-head strong { font-size: 10px; }
+    .config-box-head span { color: var(--muted); font-size: 9px; }
+    .resource-template-grid {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 150px;
+      gap: 10px;
+      align-items: end;
+    }
+    .resource-meta {
+      min-height: 39px;
+      margin-top: 6px;
+      padding: 7px 9px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      background: #f5f6f6;
+      color: var(--muted);
+      font-size: 9px;
+    }
+    .resource-meta .badge { min-height: 20px; }
+    .resource-meta select {
+      min-height: 26px;
+      padding: 4px 7px;
+      border: 1px solid var(--line-strong);
+      border-radius: 7px;
+      background: #fff;
+      font-size: 8px;
+    }
+    .binding-toolbar {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .binding-toolbar strong { font-size: 10px; }
+    .binding-toolbar span { color: var(--muted); font-size: 9px; }
+    .binding-toolbar .btn { margin-left: auto; }
+    .binding-row {
+      margin-top: 7px;
+      display: grid;
+      grid-template-columns: minmax(150px, .8fr) minmax(210px, 1fr) minmax(0, 1.4fr) auto auto;
+      gap: 7px;
+      align-items: center;
+    }
+    .binding-row input, .binding-row select {
+      width: 100%;
+      min-height: 34px;
+      padding: 6px 8px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: #fff;
+      font-size: 9px;
+    }
+    .binding-row .binding-calculation {
+      min-height: 34px;
+      padding: 7px 9px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 8px;
+      line-height: 1.45;
+    }
+    .binding-empty {
+      margin-top: 7px;
+      padding: 9px;
+      border: 1px dashed var(--line-strong);
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 9px;
+    }
+    .group-binding-row {
+      margin-top: 7px;
+      padding: 8px 9px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      display: grid;
+      grid-template-columns: minmax(170px, .8fr) minmax(210px, 1fr) minmax(0, 1.4fr);
+      gap: 9px;
+      align-items: center;
+      background: #fff;
+      color: var(--muted);
+      font-size: 9px;
+    }
+    .group-binding-row .mono { color: var(--ink-2); }
+    .presentation-simulator {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .state-key-table { table-layout: fixed; }
+    .state-key-table th:nth-child(1) { width: 18%; }
+    .state-key-table th:nth-child(2) { width: 54%; }
+    .state-key-table code { word-break: break-all; white-space: normal; }
+    .state-key-control { display: grid; gap: 5px; }
+    .state-key-input {
+      width: 100%;
+      min-height: 32px;
+      padding: 0 9px;
+      border: 1px solid var(--line-strong);
+      border-radius: 7px;
+      background: #fff;
+      color: var(--ink);
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 9px;
+    }
+    .state-key-input:disabled { background: #f3f4f4; color: #8b949c; }
+    .rendered-copy {
+      margin: 5px 0 7px;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .preview-call {
+      margin-top: 5px;
+      padding-top: 5px;
+      border-top: 1px solid rgba(148, 96, 0, .18);
+      word-break: break-all;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 8px;
+    }
+    .preview-box {
+      margin-top: 9px;
+      padding: 10px 11px;
+      border: 1px solid #f0d493;
+      border-radius: 8px;
+      background: #fffbf2;
+      color: #765a1d;
+      font-size: 9px;
+      line-height: 1.55;
+    }
+    .preview-box strong { display: block; margin-bottom: 3px; color: var(--brand-strong); font-size: 10px; }
+    .preview-box.complete { border-color: #cfe4d8; background: var(--success-soft); color: var(--success); }
+    .preview-box.stale { border-color: #d8dde0; background: #f4f6f6; color: var(--muted); }
+    .preview-box.error { border-color: #efc3c6; background: var(--danger-soft); color: var(--danger); }
+    .danger-hint {
+      margin-top: 10px;
+      padding: 9px 10px;
+      border: 1px solid #efc3c6;
+      border-radius: 8px;
+      background: var(--danger-soft);
+      color: #8a3439;
+      font-size: 9px;
+      line-height: 1.55;
+    }
+    .empty-state { padding: 24px; border: 1px dashed var(--line-strong); border-radius: 10px; text-align: center; color: var(--muted); font-size: 10px; }
+    .scope-value-pair { display: grid; grid-template-columns: 1fr 12px 1fr; gap: 5px; align-items: center; }
+    .scope-value-pair span { color: var(--muted); text-align: center; font-size: 9px; }
+    .read-only-section { position: relative; }
+    .read-only-section::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+
+    .side-card { padding: 15px; }
+    .side-card h3 { margin: 0; font-size: 12px; }
+    .side-card p { margin: 6px 0 0; color: var(--muted); font-size: 9px; line-height: 1.6; }
+    .side-list { margin: 12px 0 0; padding: 0; list-style: none; }
+    .side-list li {
+      padding: 9px 0;
+      border-top: 1px solid #edf0f1;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      color: var(--ink-2);
+      font-size: 10px;
+      line-height: 1.5;
+    }
+    .side-list li span { min-width: 42px; color: var(--muted); font-size: 9px; }
+    .side-list li strong { margin-left: auto; text-align: right; font-size: 10px; }
+    .must-note {
+      padding: 13px;
+      border: 1px solid #f0d493;
+      border-radius: var(--radius);
+      background: var(--warning-soft);
+    }
+    .must-note strong { display: block; color: #765a1d; font-size: 11px; }
+    .must-note p { margin: 6px 0 0; color: #806624; font-size: 9px; line-height: 1.6; }
+    .save-bar {
+      padding: 13px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+    .save-bar p { margin: 0; color: var(--muted); font-size: 9px; line-height: 1.5; }
+    .save-bar .save-actions { margin-left: auto; display: flex; gap: 8px; }
+
+    .log-list { padding: 0; margin: 0; list-style: none; }
+    .log-item {
+      padding: 15px 18px;
+      border-bottom: 1px solid #edf0f1;
+      display: grid;
+      grid-template-columns: 150px minmax(0, 1fr) 150px 130px;
+      gap: 14px;
+      align-items: center;
+      font-size: 10px;
+    }
+    .log-item:last-child { border-bottom: 0; }
+    .log-item strong { font-size: 11px; }
+    .log-item small { display: block; margin-top: 4px; color: var(--muted); font-size: 9px; }
+
+    .modal-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      padding: 30px;
+      display: grid;
+      place-items: center;
+      background: rgba(10, 17, 24, .52);
+    }
+    .modal {
+      width: min(580px, calc(100vw - 60px));
+      max-height: calc(100vh - 60px);
+      border-radius: 16px;
+      overflow: auto;
+      background: #fff;
+      box-shadow: 0 24px 70px rgba(0,0,0,.24);
+    }
+    .modal-head {
+      min-height: 60px;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .modal-head h2 { margin: 0; font-size: 16px; }
+    .modal-head .btn { margin-left: auto; }
+    .modal-body { padding: 18px; }
+    .modal-foot {
+      min-height: 64px;
+      padding: 12px 18px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: #fafbfa;
+    }
+    .impact-grid { margin: 14px 0; display: grid; grid-template-columns: repeat(3,1fr); gap: 9px; }
+    .impact {
+      padding: 12px;
+      border-radius: 9px;
+      background: #f4f6f6;
+    }
+    .impact span { display: block; color: var(--muted); font-size: 9px; }
+    .impact strong { display: block; margin-top: 5px; font-size: 15px; }
+    .confirm-row {
+      margin-top: 13px;
+      padding: 11px;
+      border-radius: 9px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      background: #f5f6f6;
+      color: var(--ink-2);
+      font-size: 10px;
+      line-height: 1.55;
+    }
+    .confirm-row input { margin-top: 2px; }
+    .slot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .slot-card {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #fafbfa;
+    }
+    .slot-card strong { display: block; font-size: 12px; }
+    .slot-card p { min-height: 45px; margin: 7px 0 12px; color: var(--muted); font-size: 9px; line-height: 1.6; }
+    .dictionary-table th, .dictionary-table td { padding: 10px; }
+    .dictionary-table code { font-size: 9px; }
+
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 60;
+      width: 320px;
+      padding: 13px 15px;
+      border: 1px solid #cfe4d8;
+      border-radius: 11px;
+      background: #fff;
+      box-shadow: 0 16px 40px rgba(23,32,42,.18);
+    }
+    .toast strong { display: block; color: var(--success); font-size: 11px; }
+    .toast span { display: block; margin-top: 4px; color: var(--muted); font-size: 9px; line-height: 1.5; }
+
+    @media (max-width: 1220px) {
+      .editor-shell { grid-template-columns: minmax(0, 1fr) 260px; }
+      .condition-row { grid-template-columns: 42px minmax(150px, 1fr) 92px minmax(130px, 1fr) 50px; }
+      .task-keys, .task-keys.task-basics, .inline-fields { grid-template-columns: 1fr; }
+      .rule-row { grid-template-columns: minmax(170px, 1fr) 80px 96px 38px 96px 54px; }
+      .binding-row { grid-template-columns: minmax(130px, .8fr) minmax(180px, 1fr) minmax(0, 1.2fr) auto auto; }
+      .presentation-simulator { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="review-strip">
+    <span class="review-pill">极简一期 V1.2</span>
+    <strong>两槽位配置器</strong>
+    <span>可配置商家范围、动态任务、激励文案与内部跳转</span>
+    <span class="review-right">旧版完整 Demo 保留不变</span>
+  </div>
+
+  <div class="shell">
+    <aside class="sidebar" aria-label="主导航">
+      <div class="brand">
+        <div class="brand-title">Keeta Task Admin</div>
+        <div class="brand-sub">Merchant Task · MVP Lite</div>
+      </div>
+      <div class="nav-label">配置</div>
+      <button class="nav-button active" data-page="list">任务组</button>
+      <button class="nav-button" data-page="logs">操作日志</button>
+      <div class="sidebar-note">
+        <strong>一期边界</strong>
+        仅支持新商、非新商两个固定槽位。商家范围与任务规则只从受控门店字段中选择；新商流量权益方案固定，不开放 SQL、公式、排期和权益策略配置。
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div class="breadcrumb">商家任务 / <strong id="breadcrumb-current">任务组</strong></div>
+        <div class="top-spacer"></div>
+        <div class="operator" aria-hidden="true">LM</div>
+        <div class="operator-text"><strong>Lucas Martins</strong><span class="muted">Brazil 运营发布者</span></div>
+      </header>
+
+      <section class="page" id="page-list">
+        <div class="page-head">
+          <div>
+            <h1>任务组</h1>
+            <p>一期只有新商、非新商两个固定槽位；商家范围完全由运营配置。已上线任务组须先下线才能修改。</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn" data-action="open-dictionary">可用字段与指标</button>
+            <button class="btn btn-primary" data-action="new-group">新建任务组</button>
+          </div>
+        </div>
+
+        <section class="card table-wrap">
+          <div class="panel-head">
+            <div><h2>全部任务组</h2><p>展示状态只有上线 / 下线；未上线修改以提示标记呈现。</p></div>
+          </div>
+          <table aria-label="任务组列表">
+            <thead>
+              <tr>
+                <th>任务组</th>
+                <th>类型</th>
+                <th>商家范围</th>
+                <th>预计命中</th>
+                <th>任务项</th>
+                <th>展示状态</th>
+                <th>更新信息</th>
+                <th style="text-align:right">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr id="row-new">
+                <td><div class="group-name" data-bind="new-name">新商任务组</div><div class="group-code mono">NEW_MERCHANT_TASK_GROUP</div></td>
+                <td><span class="badge badge-type">NEW_MERCHANT</span></td>
+                <td><div class="scope-summary" data-bind="new-scope">国家 / 地区 IN BRA；已开店天数 小于等于 30<small>2 条条件 · 固定 AND</small></div></td>
+                <td><strong data-bind="new-hit">8,421</strong><div class="group-code">最新成功 T+1</div></td>
+                <td><span data-bind="new-task-count">3</span> 项<br><span class="muted">全部完成即组完成</span></td>
+                <td><span class="badge badge-online" data-bind="new-status">已上线</span><div class="badge badge-draft hidden" data-bind="new-dirty">已保存待上线</div></td>
+                <td>Lucas Martins<br><span class="muted" data-bind="new-updated">08-23 18:40</span></td>
+                <td><div class="row-actions"><button class="btn btn-sm" data-action="edit-group" data-group="new" data-bind="new-edit">查看</button><button class="btn btn-sm btn-danger" data-action="toggle-group" data-group="new" data-bind="new-toggle">下线</button></div></td>
+              </tr>
+              <tr id="row-non">
+                <td><div class="group-name" data-bind="non-name">非新商任务组</div><div class="group-code mono">NON_NEW_MERCHANT_TASK_GROUP</div></td>
+                <td><span class="badge badge-type">NON_NEW_MERCHANT</span></td>
+                <td><div class="scope-summary" data-bind="non-scope">国家 / 地区 IN BRA；已开店天数 大于 30<small>2 条条件 · 固定 AND</small></div></td>
+                <td><strong data-bind="non-hit">18,420</strong><div class="group-code">最新成功 T+1</div></td>
+                <td><span data-bind="non-task-count">3</span> 项<br><span class="muted">全部完成即组完成</span></td>
+                <td><span class="badge badge-online" data-bind="non-status">已上线</span><div class="badge badge-draft hidden" data-bind="non-dirty">已保存待上线</div></td>
+                <td>Ana Souza<br><span class="muted" data-bind="non-updated">08-23 17:25</span></td>
+                <td><div class="row-actions"><button class="btn btn-sm" data-action="edit-group" data-group="non" data-bind="non-edit">查看</button><button class="btn btn-sm btn-danger" data-action="toggle-group" data-group="non" data-bind="non-toggle">下线</button></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </section>
+
+      <section class="page hidden" id="page-editor">
+        <div class="page-head">
+          <div>
+            <button class="btn btn-sm btn-ghost" data-action="back-list">返回任务组</button>
+            <h1 id="editor-title" style="margin-top:10px">编辑新商任务组</h1>
+            <p>单页完成范围、任务、动态文案与跳转配置。ONLINE 状态只读，必须先下线才能修改。</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn" data-action="validate-keys">校验 i18n Key</button>
+            <button class="btn" data-action="open-dictionary">可用字段与指标</button>
+          </div>
+        </div>
+
+        <div class="editor-shell">
+          <div class="editor-main">
+            <div class="editor-state-banner" id="editor-state-banner">
+              <div><strong>当前已上线，仅可查看</strong><br>为了避免线上配置被直接修改，请先下线任务组；下线确认后所有配置项才会解锁。</div>
+              <button class="btn btn-danger" data-action="offline-current">下线后编辑</button>
+            </div>
+            <section class="card">
+              <div class="panel-head"><div><h2>1. 基本信息与 i18n</h2><p>管理名称用于后台识别；商家端文案全部通过 i18n Key 渲染。</p></div><span class="badge badge-fixed panel-action">类型固定</span></div>
+              <div class="panel-body">
+                <div class="form-grid">
+                  <div class="field"><label for="management-name">后台管理名称<span class="required">*</span></label><input id="management-name" value="新商任务组"></div>
+                  <div class="field"><label for="group-code">任务组编码</label><input id="group-code" class="mono" value="NEW_MERCHANT_TASK_GROUP" readonly><div class="field-help">稳定 ID，一期创建后不可修改。</div></div>
+                  <div class="field"><label for="group-type">任务组类型</label><select id="group-type" disabled><option>NEW_MERCHANT</option></select></div>
+                  <div class="field"><label for="display-status">当前展示状态</label><input id="display-status" value="已上线" readonly></div>
+                  <div class="field"><label for="group-title-key">任务组名称 i18n Key<span class="required">*</span><span class="key-state valid" data-key-state="group-title-key">已通过</span></label><input id="group-title-key" class="mono i18n-input" value="merchant_task.group.new_merchant.title"></div>
+                  <div class="field"><label for="group-desc-key">任务组描述 i18n Key<span class="required">*</span><span class="key-state valid" data-key-state="group-desc-key">已通过</span></label><input id="group-desc-key" class="mono i18n-input" value="merchant_task.group.new_merchant.description"></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="card hidden" id="new-merchant-presentation-section">
+              <div class="panel-head"><div><h2>新商任务组动态展示</h2><p>独立于任务卡规则；权益方案、状态机和参数来源均为一期固定契约。</p></div><span class="badge badge-fixed panel-action">仅 NEW_MERCHANT</span></div>
+              <div class="panel-body">
+                <div class="data-warning"><strong>固定权益契约：</strong>不开放条件、公式、权益方案或发放策略配置。后台只维护展示资源，运行时按固定状态机返回参数。</div>
+                <div class="form-grid" style="margin-top:12px">
+                  <div class="field"><label for="benefit-program-id">benefit_program_id</label><input id="benefit-program-id" class="mono" value="TRAFFIC_BOOST_7D" readonly></div>
+                  <div class="field"><label for="benefit-display-name">权益展示名称</label><input id="benefit-display-name" value="7天流量加速" readonly></div>
+                  <div class="field"><label for="benefit-duration">权益时长</label><input id="benefit-duration" value="7 天" readonly></div>
+                  <div class="field"><label>资源契约</label><div class="resource-meta"><span class="badge badge-fixed">PLURAL</span><span>计数变量 remaining_task_count</span><span class="mono" id="group-presentation-revision">i18n_r20260826_group_01</span></div></div>
+                </div>
+
+                <div class="config-box" id="group-motivation-contract">
+                  <div class="config-box-head"><strong>任务组激励资源</strong><span>仅 PRE_OPEN / TASK_ACTIVE 且剩余任务数大于 0 时渲染；不使用 FIRST_UNMET_RULE</span></div>
+                  <div class="field"><label for="group-motivation-key">激励文案 i18n Key<span class="required">*</span><span class="key-state valid" data-key-state="group-presentation-key">资源已登记</span></label><input id="group-motivation-key" class="mono i18n-input" value="merchant_task.group.new_merchant.motivation"></div>
+                  <div class="field" style="margin-top:10px"><label for="group-motivation-template">资源原文 · zh-CN 样例<span class="required">*</span><span class="key-state" data-group-presentation-template-state>待校验</span></label><textarea id="group-motivation-template" class="mono">再完成{remaining_task_count}项任务，即可获得{benefit_name}</textarea><div class="field-help">占位符位置可调整；所需语言与变量一致性由 i18n 平台校验，本页不切换语言。</div></div>
+                  <div class="binding-toolbar"><strong>固定变量绑定</strong><span>变量来源不可修改，不支持公式</span></div>
+                  <div class="group-binding-row"><span class="mono">{remaining_task_count}</span><span class="mono">REMAINING_TASK_COUNT</span><span>max(当前任务数 - 已完成任务数, 0)</span></div>
+                  <div class="group-binding-row"><span class="mono">{benefit_name}</span><span class="mono">BENEFIT_DISPLAY_NAME</span><span>固定权益展示名称“7天流量加速”</span></div>
+                  <div class="preview-box" id="group-motivation-preview"></div>
+                </div>
+
+                <div class="config-box">
+                  <div class="config-box-head"><strong>状态标签 Key</strong><span>状态与变量来源固定；OFFLINE 时只允许修改对应 i18n Key</span></div>
+                  <table class="dictionary-table state-key-table">
+                    <thead><tr><th>运行状态</th><th>状态标签 i18n Key</th><th>固定变量与展示语义</th></tr></thead>
+                    <tbody>
+                      <tr><td><code>PRE_OPEN</code></td><td><div class="state-key-control"><input class="state-key-input group-state-key" aria-label="PRE_OPEN 状态标签 i18n Key" data-state="PRE_OPEN" value="merchant_task.group.new_merchant.state.pre_open"><span class="key-state valid" data-group-state-key-state="PRE_OPEN">资源已登记</span></div></td><td><code>{left_day}</code> ← TASK_WINDOW_TOTAL_DAYS</td></tr>
+                      <tr><td><code>TASK_ACTIVE</code></td><td><div class="state-key-control"><input class="state-key-input group-state-key" aria-label="TASK_ACTIVE 状态标签 i18n Key" data-state="TASK_ACTIVE" value="merchant_task.group.new_merchant.state.task_active"><span class="key-state valid" data-group-state-key-state="TASK_ACTIVE">资源已登记</span></div></td><td><code>{left_day}</code> ← TASK_WINDOW_DAYS_LEFT</td></tr>
+                      <tr><td><code>BENEFIT_PENDING</code></td><td><div class="state-key-control"><input class="state-key-input group-state-key" aria-label="BENEFIT_PENDING 状态标签 i18n Key" data-state="BENEFIT_PENDING" value="merchant_task.group.new_merchant.state.benefit_pending"><span class="key-state valid" data-group-state-key-state="BENEFIT_PENDING">资源已登记</span></div></td><td>无变量 · 权益生效中</td></tr>
+                      <tr><td><code>BENEFIT_ACTIVE</code></td><td><div class="state-key-control"><input class="state-key-input group-state-key" aria-label="BENEFIT_ACTIVE 状态标签 i18n Key" data-state="BENEFIT_ACTIVE" value="merchant_task.group.new_merchant.state.benefit_active"><span class="key-state valid" data-group-state-key-state="BENEFIT_ACTIVE">资源已登记</span></div></td><td><code>{left_day}</code> ← BENEFIT_DAYS_LEFT</td></tr>
+                      <tr><td><code>ENDED</code></td><td><div class="state-key-control"><input class="state-key-input group-state-key" aria-label="ENDED 状态标签 i18n Key" data-state="ENDED" value="merchant_task.group.new_merchant.state.ended"><span class="key-state valid" data-group-state-key-state="ENDED">资源已登记</span></div></td><td>无变量 · 活动已结束</td></tr>
+                      <tr><td><code>DATA_UNAVAILABLE</code></td><td><div class="state-key-control"><input class="state-key-input group-state-key" aria-label="DATA_UNAVAILABLE 状态标签 i18n Key" data-state="DATA_UNAVAILABLE" value="merchant_task.group.new_merchant.state.data_unavailable"><span class="key-state valid" data-group-state-key-state="DATA_UNAVAILABLE">资源已登记</span></div></td><td>无变量 · 数据更新中</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="config-box">
+                  <div class="config-box-head"><strong>状态模拟器</strong><span>仅用于验证固定状态输出，不保存自定义条件</span></div>
+                  <div class="presentation-simulator">
+                    <div class="field"><label for="group-presentation-state">模拟状态</label><select id="group-presentation-state"><option>PRE_OPEN</option><option selected>TASK_ACTIVE</option><option>BENEFIT_PENDING</option><option>BENEFIT_ACTIVE</option><option>ENDED</option><option>DATA_UNAVAILABLE</option></select></div>
+                    <div class="field"><label for="group-completed-task-count">模拟已完成任务数</label><input id="group-completed-task-count" type="number" min="0" step="1" value="1"></div>
+                    <div class="field"><label for="task-window-remaining-days">模拟任务期剩余天数</label><input id="task-window-remaining-days" type="number" min="0" max="30" step="1" value="30"><div class="field-help">1 天为最后有效展示；0 天自动按 ENDED 返回。</div></div>
+                    <div class="field"><label for="benefit-remaining-days">模拟权益剩余天数</label><input id="benefit-remaining-days" type="number" min="0" max="7" step="1" value="7"><div class="field-help">1 天为最后有效展示；0 天自动按 ENDED 返回。</div></div>
+                  </div>
+                  <div class="preview-box" id="group-state-preview"></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="card" id="scope-section">
+              <div class="panel-head"><div><h2>2. 商家范围</h2><p>不附带任何隐藏生命周期条件。至少 1 条、最多 6 条，条件之间固定为 AND。</p></div><button class="btn btn-sm panel-action editable-control" data-action="preview-scope">预估命中</button></div>
+              <div class="panel-body">
+                <div class="scope-toolbar">
+                  <span>范围条件固定 AND · 快照分区 dt 自动使用最新成功批次，不作为圈选字段</span>
+                  <button class="btn btn-sm scope-toolbar-end editable-control" data-action="add-scope-condition">添加条件</button>
+                </div>
+                <div id="scope-conditions"></div>
+                <div class="scope-result" id="scope-preview">
+                  <span>快照日期 <strong style="font-size:11px">2026-08-23</strong></span>
+                  <span>预计命中 <strong id="preview-hit-count">8,421</strong> 家</span>
+                  <span>状态 <strong style="font-size:11px;color:var(--success)">READY</strong></span>
+                </div>
+              </div>
+            </section>
+
+            <section class="card" id="dynamic-task-section">
+              <div class="panel-head">
+                <div><h2>3. 任务与规则</h2><p>每组 1—5 项任务；每项 1—3 条规则固定 AND。所有当前任务完成后任务组完成。</p></div>
+                <div class="task-toolbar panel-action"><span class="task-count" id="task-count">3 / 5</span><button class="btn btn-sm editable-control" data-action="add-task">添加任务</button></div>
+              </div>
+              <div class="panel-body" id="task-list"></div>
+            </section>
+
+            <div class="save-bar">
+              <p id="save-help">当前配置已上线并锁定。下线后可编辑；保存完成后返回列表重新上线。</p>
+              <div class="save-actions"><button class="btn" data-action="back-list">返回</button><button class="btn btn-primary editable-control" data-action="save-draft" id="save-button">保存配置</button></div>
+            </div>
+          </div>
+
+          <aside class="editor-side">
+            <section class="card side-card">
+              <h3>一期执行逻辑</h3>
+              <p>这些执行语义不提供额外配置入口。</p>
+              <ul class="side-list">
+                <li><span>数据</span><strong>最新成功 T+1</strong></li>
+                <li><span>条件</span><strong>仅 AND</strong></li>
+                <li><span>组完成</span><strong>当前任务全部完成</strong></li>
+                <li><span>退出</span><strong>先退出、不结算</strong></li>
+                <li><span>空值</span><strong>NULL ≠ 0</strong></li>
+              </ul>
+            </section>
+            <section class="must-note">
+              <strong>上线必须保留的安全能力</strong>
+              <p>稳定 ID、下线编辑与线上隔离、命中预估、i18n 与链接模板校验、上下线二次确认、操作原因和审计记录。</p>
+            </section>
+            <section class="card side-card">
+              <h3>本期明确不支持</h3>
+              <p>第三种任务组、删除任务组、OR / NOT / 嵌套条件、SQL、自定义公式、外部链接、排期、多版本列表、灰度、权益方案与发放策略配置、导入名单和回滚 UI。</p>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <section class="page hidden" id="page-logs">
+        <div class="page-head">
+          <div><h1>操作日志</h1><p>一期只记录会改变配置或展示状态的关键操作。</p></div>
+        </div>
+        <section class="card">
+          <div class="panel-head"><div><h2>最近操作</h2><p>保留操作人、原因、目标任务组与生效语义。</p></div></div>
+          <ul class="log-list" id="log-list">
+            <li class="log-item"><div><strong>上线</strong><small>2026-08-23 18:40</small></div><div>新商任务组<small>初始配置验收通过，下一成功 T+1 生效</small></div><div>Lucas Martins<small>Brazil 发布者</small></div><div><span class="badge badge-online">成功</span></div></li>
+            <li class="log-item"><div><strong>上线</strong><small>2026-08-23 17:25</small></div><div>非新商任务组<small>首批基础经营任务配置验收通过</small></div><div>Ana Souza<small>Brazil 发布者</small></div><div><span class="badge badge-online">成功</span></div></li>
+            <li class="log-item"><div><strong>校验</strong><small>2026-08-23 17:20</small></div><div>非新商任务组<small>i18n、门店范围、任务规则和命中预估均通过</small></div><div>Ana Souza<small>Brazil 发布者</small></div><div><span class="badge badge-type">通过</span></div></li>
+          </ul>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-layer hidden" id="modal-action" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="action-modal-title">
+      <div class="modal-head"><h2 id="action-modal-title">确认上线任务组</h2><button class="btn btn-sm" data-action="close-modal">关闭</button></div>
+      <div class="modal-body">
+        <p id="action-modal-desc" class="muted" style="margin:0;font-size:10px;line-height:1.7">上线后将在下一成功 T+1 批次原子生效。</p>
+        <div class="impact-grid">
+          <div class="impact"><span>任务组</span><strong id="modal-group-name">新商任务组</strong></div>
+          <div class="impact"><span>预计命中</span><strong id="modal-hit">8,421</strong></div>
+          <div class="impact"><span>任务项</span><strong id="modal-task-count">3</strong></div>
+        </div>
+        <div class="field"><label for="action-reason">操作原因<span class="required">*</span></label><textarea id="action-reason" placeholder="说明本次上线或下线原因"></textarea></div>
+        <label class="confirm-row"><input id="action-confirm-check" type="checkbox"><span id="action-confirm-copy">我已核对商家范围、i18n Key、任务阈值和最新 T+1 命中预估。</span></label>
+      </div>
+      <div class="modal-foot"><button class="btn" data-action="close-modal">取消</button><button class="btn btn-primary" id="action-submit" data-action="confirm-action">确认</button></div>
+    </section>
+  </div>
+
+  <div class="modal-layer hidden" id="modal-delete-task" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="delete-task-modal-title">
+      <div class="modal-head"><h2 id="delete-task-modal-title">确认删除任务</h2><button class="btn btn-sm" data-action="close-modal">关闭</button></div>
+      <div class="modal-body">
+        <p class="muted" style="margin:0;font-size:10px;line-height:1.7">任务“<strong id="delete-task-name">—</strong>”将从当前配置中移除。历史配置、稳定 ID 与审计快照仍会保留，且该 ID 不会复用。</p>
+      </div>
+      <div class="modal-foot"><button class="btn" data-action="close-modal">取消</button><button class="btn btn-danger" data-action="confirm-delete-task">确认删除</button></div>
+    </section>
+  </div>
+
+  <div class="modal-layer hidden" id="modal-new" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="new-modal-title">
+      <div class="modal-head"><h2 id="new-modal-title">新建任务组</h2><button class="btn btn-sm" data-action="close-modal">关闭</button></div>
+      <div class="modal-body">
+        <div class="decision-banner" style="margin-bottom:14px"><div><strong>一期是“两槽位配置器”</strong><span>新建只用于填充缺失槽位，不允许创建第三种或同类型第二个任务组。</span></div></div>
+        <div class="slot-grid">
+          <div class="slot-card"><strong>新商任务组</strong><p>NEW_MERCHANT 槽位已创建，商家范围由配置条件决定。</p><button class="btn btn-sm" data-action="edit-group" data-group="new">查看已有任务组</button></div>
+          <div class="slot-card"><strong>非新商任务组</strong><p>NON_NEW_MERCHANT 槽位已创建，商家范围由配置条件决定。</p><button class="btn btn-sm" data-action="edit-group" data-group="non">查看已有任务组</button></div>
+        </div>
+      </div>
+      <div class="modal-foot"><button class="btn" data-action="close-modal">知道了</button></div>
+    </section>
+  </div>
+
+  <div class="modal-layer hidden" id="modal-dictionary" role="presentation">
+    <section class="modal" style="width:min(900px,calc(100vw - 60px))" role="dialog" aria-modal="true" aria-labelledby="dictionary-title">
+      <div class="modal-head"><h2 id="dictionary-title">一期可用门店字段与指标</h2><button class="btn btn-sm" data-action="close-modal">关闭</button></div>
+      <div class="modal-body">
+        <h3 style="margin:0 0 8px;font-size:12px">商家范围字段 · mart_sailor_global.aggr_shop_info_d</h3>
+        <table class="dictionary-table">
+          <thead><tr><th>字段</th><th>用途</th><th>一期规则</th></tr></thead>
+          <tbody>
+            <tr><td><code>dt</code></td><td>数据分区日期</td><td>仅显示最新成功快照日期，不作为圈选条件</td></tr>
+            <tr><td><code>region</code></td><td>国家 / 地区代码</td><td>支持 IN；Brazil 使用 BRA</td></tr>
+            <tr><td><code>first_city_id</code></td><td>一级城市 ID</td><td>支持 IN，保存 ID</td></tr>
+            <tr><td><code>brand_id</code></td><td>连锁品牌 ID</td><td>支持 IN，保存 ID</td></tr>
+            <tr><td><code>primary_second_shop_category_id</code></td><td>主营二级品类 ID</td><td>支持 IN，保存 ID</td></tr>
+            <tr><td><code>primary_second_shop_category_name</code></td><td>主营二级品类名称</td><td>只用于检索，最终保存品类 ID</td></tr>
+          </tbody>
+        </table>
+        <h3 style="margin:18px 0 8px;font-size:12px">范围与任务可用指标 · 门店日快照</h3>
+        <table class="dictionary-table">
+          <thead><tr><th>指标</th><th>口径</th><th>上线要求</th></tr></thead>
+          <tbody>
+            <tr><td>首次营业日期</td><td>YYYYMMDD</td><td>支持日期操作符；BRA 权威源上线前确认</td></tr>
+            <tr><td>已开店天数</td><td>Brazil 业务日期 - 首次营业日期 + 1</td><td>支持数字操作符，不开放公式</td></tr>
+            <tr><td>在售商品数</td><td>dt 日终门店有效在售商品数</td><td><code>shop_onsale_prd_cnt</code></td></tr>
+            <tr><td>有图片的在售商品数</td><td>dt 日终有有效图片的在售商品数</td><td>不可直接复用 <code>shop_incomplete_onsale_prd_cnt</code></td></tr>
+            <tr><td>商品图片覆盖率</td><td>有图在售商品数 / 在售商品数</td><td>冻结分子、分母、0 分母和 NULL 口径</td></tr>
+            <tr><td>在售7折及以下促销商品数</td><td>去重、有效、在售且价格比不高于 70%</td><td>需数据侧聚合注册，后台不开放公式</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="modal-foot"><button class="btn" data-action="close-modal">关闭</button></div>
+    </section>
+  </div>
+
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"><strong id="toast-title">操作成功</strong><span id="toast-copy"></span></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var SNAPSHOT_DATE = "2026-08-23";
+      var MAX_SCOPE = 6;
+      var MAX_TASKS = 5;
+      var MAX_RULES = 3;
+      var MAX_MOTIVATION_BINDINGS = 5;
+      var motivationSourceCatalog = [
+        {code:"CURRENT", label:"当前值 · CURRENT"},
+        {code:"TARGET", label:"目标值 · TARGET"},
+        {code:"REMAINING", label:"待完成量 · REMAINING"},
+        {code:"UNIT", label:"指标单位 · UNIT"},
+        {code:"METRIC_NAME", label:"指标名称 · METRIC_NAME"}
+      ];
+      var motivationSourceByCode = {};
+      motivationSourceCatalog.forEach(function (source) { motivationSourceByCode[source.code] = source; });
+      var taskSequence = 40;
+      var currentGroup = "new";
+      var editorDraft = null;
+      var pendingAction = null;
+      var pendingDeleteIndex = null;
+      var toastTimer = null;
+
+      var scopeCatalog = [
+        {code:"region", label:"国家 / 地区 · region", type:"enum", unit:"", placeholder:"例如 BRA"},
+        {code:"first_city_id", label:"一级城市 ID · first_city_id", type:"id", unit:"", placeholder:"多个 ID 用英文逗号分隔"},
+        {code:"brand_id", label:"连锁品牌 ID · brand_id", type:"id", unit:"", placeholder:"多个 ID 用英文逗号分隔"},
+        {code:"primary_second_shop_category_id", label:"主营二级品类 ID", type:"id", unit:"", placeholder:"多个品类 ID 用英文逗号分隔"},
+        {code:"primary_second_shop_category_name", label:"主营二级品类名称检索 → 保存品类 ID", type:"lookup", unit:"", placeholder:"搜索名称后输入选中的品类 ID"},
+        {code:"first_business_date", label:"首次营业日期 · first_online_time", type:"date", unit:"天", placeholder:"选择日期"},
+        {code:"open_business_days", label:"已开店天数 · derived", type:"number", unit:"天", placeholder:"输入天数"},
+        {code:"onsale", label:"在售商品数 · shop_onsale_prd_cnt", type:"number", unit:"个", placeholder:"输入数量"},
+        {code:"with_image", label:"有图片的在售商品数 · registered", type:"number", unit:"个", placeholder:"输入数量"},
+        {code:"coverage", label:"商品图片覆盖率 · derived", type:"percent", unit:"%", placeholder:"输入 0—100"},
+        {code:"promo", label:"在售 7 折及以下促销商品数 · registered", type:"number", unit:"个", placeholder:"输入数量"}
+      ];
+      var scopeByCode = {};
+      scopeCatalog.forEach(function (field) { scopeByCode[field.code] = field; });
+      var taskMetrics = scopeCatalog.filter(function (field) {
+        return ["first_business_date", "open_business_days", "onsale", "with_image", "coverage", "promo"].indexOf(field.code) >= 0;
+      });
+      var taskMetricByCode = {};
+      taskMetrics.forEach(function (field) { taskMetricByCode[field.code] = field; });
+
+      function defaultTasks(prefix) {
+        return [
+          {
+            task_id: "task-" + prefix + "-product-supply-001",
+            task_code: "TASK_" + prefix.toUpperCase() + "_PRODUCT_SUPPLY",
+            managementName: "商品建设",
+            titleKey: "merchant_task.task.product_supply.title",
+            descKey: "merchant_task.task.product_supply.description",
+            rules: [{metric:"onsale", operator:">=", target:"10", current:"3"}],
+            motivationKey: "msl_single_store_main_page_menu_score_drawer_subtitle",
+            motivationTemplate: "{menu_count}项商品需要补充商品描述或商品图片",
+            motivationBindings: [{name:"menu_count", source:"REMAINING"}],
+            motivationResourceType: "PLURAL",
+            motivationVariant: "other",
+            motivationPluralSelector: "menu_count",
+            motivationResourceRevision: "i18n_r20260825_01",
+            mockState: "READY",
+            ctaLabelKey: "merchant_task.action.add_product",
+            ctaUrl: "/products?shop_id={shop_id}&source=task_center"
+          },
+          {
+            task_id: "task-" + prefix + "-product-image-002",
+            task_code: "TASK_" + prefix.toUpperCase() + "_PRODUCT_IMAGE",
+            managementName: "图片完善",
+            titleKey: "merchant_task.task.product_image.title",
+            descKey: "merchant_task.task.product_image.description",
+            rules: [
+              {metric:"with_image", operator:">=", target:"5", current:"1"},
+              {metric:"coverage", operator:">=", target:"50", current:"35"}
+            ],
+            motivationKey: "merchant_task.task.product_image.gap",
+            motivationTemplate: "{metric_name}还差{remaining}{unit}即可完成",
+            motivationBindings: [
+              {name:"remaining", source:"REMAINING"},
+              {name:"unit", source:"UNIT"},
+              {name:"metric_name", source:"METRIC_NAME"}
+            ],
+            motivationResourceType: "PLURAL",
+            motivationVariant: "other",
+            motivationPluralSelector: "remaining",
+            motivationResourceRevision: "i18n_r20260825_02",
+            mockState: "READY",
+            ctaLabelKey: "merchant_task.action.add_image",
+            ctaUrl: "/products/images?shop_id={shop_id}&task_id={task_id}"
+          },
+          {
+            task_id: "task-" + prefix + "-discount-003",
+            task_code: "TASK_" + prefix.toUpperCase() + "_DISCOUNT_PROMO",
+            managementName: "促销参与",
+            titleKey: "merchant_task.task.discount_promo.title",
+            descKey: "merchant_task.task.discount_promo.description",
+            rules: [{metric:"promo", operator:">=", target:"2", current:"0"}],
+            motivationKey: "merchant_task.task.discount_promo.gap",
+            motivationTemplate: "再创建{discount_count}个折扣商品即可完成",
+            motivationBindings: [{name:"discount_count", source:"REMAINING"}],
+            motivationResourceType: "PLURAL",
+            motivationVariant: "other",
+            motivationPluralSelector: "discount_count",
+            motivationResourceRevision: "i18n_r20260825_03",
+            mockState: "READY",
+            ctaLabelKey: "merchant_task.action.create_discount",
+            ctaUrl: "/promotions/create?shop_id={shop_id}&task_instance_id={task_instance_id}"
+          }
+        ];
+      }
+
+      function defaultGroupPresentation() {
+        return {
+          benefitProgramId:"TRAFFIC_BOOST_7D",
+          benefitDisplayName:"7天流量加速",
+          benefitDurationDays:7,
+          motivationKey:"merchant_task.group.new_merchant.motivation",
+          motivationTemplate:"再完成{remaining_task_count}项任务，即可获得{benefit_name}",
+          resourceType:"PLURAL",
+          resourceRevision:"i18n_r20260826_group_01",
+          bindings:[
+            {name:"remaining_task_count", source:"REMAINING_TASK_COUNT"},
+            {name:"benefit_name", source:"BENEFIT_DISPLAY_NAME"}
+          ],
+          statusLabelKeys:{
+            PRE_OPEN:"merchant_task.group.new_merchant.state.pre_open",
+            TASK_ACTIVE:"merchant_task.group.new_merchant.state.task_active",
+            BENEFIT_PENDING:"merchant_task.group.new_merchant.state.benefit_pending",
+            BENEFIT_ACTIVE:"merchant_task.group.new_merchant.state.benefit_active",
+            ENDED:"merchant_task.group.new_merchant.state.ended",
+            DATA_UNAVAILABLE:"merchant_task.group.new_merchant.state.data_unavailable"
+          },
+          simulatedState:"TASK_ACTIVE",
+          simulatedCompletedTaskCount:1,
+          simulatedTaskRemainingDays:30,
+          simulatedBenefitRemainingDays:7,
+          dataState:"READY"
+        };
+      }
+
+      var groups = {
+        new: {
+          name:"新商任务组",
+          code:"NEW_MERCHANT_TASK_GROUP",
+          type:"NEW_MERCHANT",
+          status:"online",
+          activationState:"ACTIVE",
+          dirty:false,
+          hit:"8,421",
+          updated:"08-23 18:40",
+          groupTitleKey:"merchant_task.group.new_merchant.title",
+          groupDescKey:"merchant_task.group.new_merchant.description",
+          presentation:defaultGroupPresentation(),
+          scope:[
+            {field:"region", operator:"IN", value:"BRA", value2:""},
+            {field:"open_business_days", operator:"<=", value:"30", value2:""}
+          ],
+          tasks:defaultTasks("new"),
+          checks:{estimated:true},
+          deletedTasks:[]
+        },
+        non: {
+          name:"非新商任务组",
+          code:"NON_NEW_MERCHANT_TASK_GROUP",
+          type:"NON_NEW_MERCHANT",
+          status:"online",
+          activationState:"ACTIVE",
+          dirty:false,
+          hit:"18,420",
+          updated:"08-23 17:25",
+          groupTitleKey:"merchant_task.group.non_new_merchant.title",
+          groupDescKey:"merchant_task.group.non_new_merchant.description",
+          scope:[
+            {field:"region", operator:"IN", value:"BRA", value2:""},
+            {field:"open_business_days", operator:">", value:"30", value2:""}
+          ],
+          tasks:defaultTasks("non"),
+          checks:{estimated:true},
+          deletedTasks:[]
+        }
+      };
+
+      function byId(id) { return document.getElementById(id); }
+      function all(selector, root) { return Array.prototype.slice.call((root || document).querySelectorAll(selector)); }
+      function clone(value) { return JSON.parse(JSON.stringify(value)); }
+      function esc(value) {
+        return String(value == null ? "" : value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+      function keyValid(value) {
+        var key = String(value || "").trim();
+        return key.length <= 120 && /^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$/.test(key) && key.indexOf("missing") === -1;
+      }
+      function isEditorOnline() { return editorDraft && editorDraft.status === "online"; }
+      function fieldFor(code) { return scopeByCode[code] || scopeCatalog[0]; }
+      function taskMetricFor(code) { return taskMetricByCode[code] || taskMetrics[0]; }
+      function motivationSourceOptions(selected) {
+        return motivationSourceCatalog.map(function (source) {
+          return "<option value=\"" + esc(source.code) + "\"" + (source.code === selected ? " selected" : "") + ">" + esc(source.label) + "</option>";
+        }).join("");
+      }
+      function motivationPluralSelectorOptions(task) {
+        var numericSources = ["CURRENT", "TARGET", "REMAINING"];
+        var bindings = task.motivationBindings.filter(function (binding) { return numericSources.indexOf(binding.source) >= 0; });
+        return bindings.map(function (binding) {
+          var name = String(binding.name || "").trim();
+          return "<option value=\"" + esc(name) + "\"" + (name === task.motivationPluralSelector ? " selected" : "") + ">{" + esc(name) + "}</option>";
+        }).join("");
+      }
+      function normalizeTaskMotivation(task) {
+        if (typeof task.motivationTemplate !== "string") task.motivationTemplate = task.motivationResources && task.motivationResources["zh-CN"] || "再完成{remaining}{unit}「{metric_name}」即可完成";
+        if (!Array.isArray(task.motivationBindings)) {
+          task.motivationBindings = [
+            {name:"remaining", source:"REMAINING"},
+            {name:"unit", source:"UNIT"},
+            {name:"metric_name", source:"METRIC_NAME"}
+          ];
+        }
+        task.motivationBindings.forEach(function (binding) {
+          if (!motivationSourceByCode[binding.source]) binding.source = "REMAINING";
+        });
+        if (!task.motivationResourceType) task.motivationResourceType = "PLURAL";
+        if (!task.motivationVariant) task.motivationVariant = "other";
+        var numericBindings = task.motivationBindings.filter(function (binding) { return ["CURRENT", "TARGET", "REMAINING"].indexOf(binding.source) >= 0; });
+        if (!numericBindings.some(function (binding) { return binding.name === task.motivationPluralSelector; })) task.motivationPluralSelector = numericBindings[0] ? numericBindings[0].name : "";
+        if (!task.motivationResourceRevision) task.motivationResourceRevision = "i18n_draft_current";
+        return task;
+      }
+      function selectedMotivationTemplate(task) {
+        normalizeTaskMotivation(task);
+        return task.motivationTemplate || "";
+      }
+
+      var DEFAULT_GROUP_PRESENTATION_STATE_KEYS = {
+        PRE_OPEN:"merchant_task.group.new_merchant.state.pre_open",
+        TASK_ACTIVE:"merchant_task.group.new_merchant.state.task_active",
+        BENEFIT_PENDING:"merchant_task.group.new_merchant.state.benefit_pending",
+        BENEFIT_ACTIVE:"merchant_task.group.new_merchant.state.benefit_active",
+        ENDED:"merchant_task.group.new_merchant.state.ended",
+        DATA_UNAVAILABLE:"merchant_task.group.new_merchant.state.data_unavailable"
+      };
+      function normalizeGroupPresentation(group) {
+        if (!group || group.type !== "NEW_MERCHANT") return null;
+        if (!group.presentation) group.presentation = defaultGroupPresentation();
+        var presentation = group.presentation;
+        presentation.benefitProgramId = "TRAFFIC_BOOST_7D";
+        presentation.benefitDisplayName = "7天流量加速";
+        presentation.benefitDurationDays = 7;
+        presentation.resourceType = "PLURAL";
+        if (!presentation.resourceRevision) presentation.resourceRevision = "i18n_r20260826_group_01";
+        if (!Array.isArray(presentation.bindings)) presentation.bindings = defaultGroupPresentation().bindings;
+        if (!presentation.statusLabelKeys || typeof presentation.statusLabelKeys !== "object") presentation.statusLabelKeys = clone(DEFAULT_GROUP_PRESENTATION_STATE_KEYS);
+        Object.keys(DEFAULT_GROUP_PRESENTATION_STATE_KEYS).forEach(function (state) {
+          if (typeof presentation.statusLabelKeys[state] !== "string") presentation.statusLabelKeys[state] = DEFAULT_GROUP_PRESENTATION_STATE_KEYS[state];
+        });
+        if (!DEFAULT_GROUP_PRESENTATION_STATE_KEYS[presentation.simulatedState]) presentation.simulatedState = "TASK_ACTIVE";
+        if (!Number.isFinite(Number(presentation.simulatedCompletedTaskCount))) presentation.simulatedCompletedTaskCount = 1;
+        if (!Number.isFinite(Number(presentation.simulatedTaskRemainingDays))) presentation.simulatedTaskRemainingDays = 30;
+        if (!Number.isFinite(Number(presentation.simulatedBenefitRemainingDays))) presentation.simulatedBenefitRemainingDays = 7;
+        return presentation;
+      }
+      function groupPresentationErrors(group) {
+        var presentation = normalizeGroupPresentation(group);
+        if (!presentation) return [];
+        var errors = [];
+        if (presentation.benefitProgramId !== "TRAFFIC_BOOST_7D" || presentation.benefitDurationDays !== 7 || presentation.benefitDisplayName !== "7天流量加速") errors.push("固定权益契约不可修改");
+        if (!keyValid(presentation.motivationKey)) errors.push("任务组激励 i18n Key 格式或资源不存在");
+        var template = String(presentation.motivationTemplate || "");
+        if (!template.trim()) errors.push("任务组激励资源原文不能为空");
+        if (/[{}]/.test(template.replace(/\{[a-z][a-z0-9_]*\}/g, ""))) errors.push("任务组激励资源存在非法占位符");
+        var placeholders = motivationPlaceholders(template).sort();
+        var expected = ["benefit_name", "remaining_task_count"];
+        if (placeholders.join("|") !== expected.join("|")) errors.push("任务组激励只能使用 {remaining_task_count} 与 {benefit_name}");
+        var bindingsValid = presentation.bindings.length === 2 && presentation.bindings.some(function (binding) { return binding.name === "remaining_task_count" && binding.source === "REMAINING_TASK_COUNT"; }) && presentation.bindings.some(function (binding) { return binding.name === "benefit_name" && binding.source === "BENEFIT_DISPLAY_NAME"; });
+        if (!bindingsValid) errors.push("任务组激励变量来源必须使用一期固定绑定");
+        Object.keys(DEFAULT_GROUP_PRESENTATION_STATE_KEYS).forEach(function (state) {
+          if (!keyValid(presentation.statusLabelKeys[state])) errors.push(state + " 状态标签 i18n Key 格式或资源不存在");
+        });
+        return errors;
+      }
+      function effectiveGroupPresentationState(group) {
+        var presentation = normalizeGroupPresentation(group);
+        var requested = presentation.simulatedState;
+        var completed = Math.max(0, Math.min(group.tasks.length, Math.floor(Number(presentation.simulatedCompletedTaskCount) || 0)));
+        var remainingTasks = Math.max(group.tasks.length - completed, 0);
+        var taskRemainingDays = Math.max(0, Math.min(30, Math.floor(Number(presentation.simulatedTaskRemainingDays) || 0)));
+        var remainingDays = Math.max(0, Math.min(7, Math.floor(Number(presentation.simulatedBenefitRemainingDays) || 0)));
+        var effective = requested;
+        if (requested === "TASK_ACTIVE" && taskRemainingDays === 0) effective = "ENDED";
+        else if (requested === "TASK_ACTIVE" && remainingTasks === 0) effective = "BENEFIT_PENDING";
+        if (requested === "BENEFIT_ACTIVE" && remainingDays === 0) effective = "ENDED";
+        return {requested:requested, effective:effective, completed:completed, remainingTasks:remainingTasks, taskRemainingDays:taskRemainingDays, remainingDays:remainingDays};
+      }
+      function updateGroupPresentationPreview() {
+        if (!editorDraft || editorDraft.type !== "NEW_MERCHANT" || !byId("group-state-preview")) return;
+        var presentation = normalizeGroupPresentation(editorDraft);
+        var state = effectiveGroupPresentationState(editorDraft);
+        var errors = groupPresentationErrors(editorDraft);
+        var templateState = document.querySelector("[data-group-presentation-template-state]");
+        if (templateState) {
+          templateState.textContent = errors.length ? errors[0] : "资源契约与固定变量一致";
+          templateState.className = "key-state " + (errors.length ? "invalid" : "valid");
+        }
+        var params = {remaining_task_count:state.remainingTasks, benefit_name:presentation.benefitDisplayName};
+        var motivation = byId("group-motivation-preview");
+        if (errors.length) {
+          motivation.className = "preview-box error";
+          motivation.innerHTML = "<strong>资源模板阻断上线</strong>" + esc(errors[0]);
+        } else if ((state.effective === "PRE_OPEN" || state.effective === "TASK_ACTIVE") && state.remainingTasks > 0) {
+          motivation.className = "preview-box";
+          motivation.innerHTML = "<strong>任务组激励模拟预览 · zh-CN</strong><div class=\"rendered-copy\">" + esc(renderI18nResource(presentation.motivationTemplate, params)) + "</div>{remaining_task_count} ← REMAINING_TASK_COUNT：max(" + editorDraft.tasks.length + " - " + state.completed + ", 0) = " + state.remainingTasks + "<br>{benefit_name} ← BENEFIT_DISPLAY_NAME：" + esc(presentation.benefitDisplayName) + "<div class=\"preview-call\">i18n(\"" + esc(presentation.motivationKey) + "\", " + esc(JSON.stringify(params)) + ") · driver = GROUP_PRESENTATION_STATE</div>";
+        } else {
+          motivation.className = "preview-box stale";
+          motivation.innerHTML = "<strong>任务组激励已隐藏</strong>当前有效状态为 " + esc(state.effective) + "，不返回可操作的剩余任务激励。";
+        }
+        var statePreview = byId("group-state-preview");
+        var labelExamples = {
+          PRE_OPEN:"开业后开始 30 天任务倒计时",
+          TASK_ACTIVE:"任务期剩余 " + state.taskRemainingDays + " 天",
+          BENEFIT_PENDING:"权益生效中",
+          BENEFIT_ACTIVE:"权益剩余 " + state.remainingDays + " 天",
+          ENDED:"活动已结束",
+          DATA_UNAVAILABLE:"数据更新中"
+        };
+        var note = "状态标签预览：“" + labelExamples[state.effective] + "” · i18n Key：" + presentation.statusLabelKeys[state.effective];
+        if (state.requested === "TASK_ACTIVE" && state.effective === "BENEFIT_PENDING") note += "；剩余任务为 0，自动进入 BENEFIT_PENDING。";
+        else if (state.requested === "TASK_ACTIVE" && state.effective === "ENDED") note += "；任务期剩余 0 天，自动进入 ENDED。";
+        else if (state.requested === "BENEFIT_ACTIVE" && state.effective === "ENDED") note += "；权益剩余 0 天，自动进入 ENDED，不展示可操作激励。";
+        else if (state.effective === "BENEFIT_ACTIVE") note += "；权益剩余 " + state.remainingDays + " 天，1 天为最后有效展示。";
+        else if (state.effective === "DATA_UNAVAILABLE") note += "；数据不可用，隐藏激励并展示统一状态提示。";
+        else note += "；该状态不开放运营条件配置。";
+        statePreview.className = "preview-box " + (state.effective === "ENDED" || state.effective === "DATA_UNAVAILABLE" ? "stale" : "complete");
+        statePreview.innerHTML = "<strong>有效状态：" + esc(state.effective) + "</strong>" + esc(note);
+      }
+      function renderGroupPresentation() {
+        var section = byId("new-merchant-presentation-section");
+        if (!section || !editorDraft) return;
+        var visible = editorDraft.type === "NEW_MERCHANT";
+        section.classList.toggle("hidden", !visible);
+        if (!visible) return;
+        var presentation = normalizeGroupPresentation(editorDraft);
+        byId("benefit-program-id").value = presentation.benefitProgramId;
+        byId("benefit-display-name").value = presentation.benefitDisplayName;
+        byId("benefit-duration").value = presentation.benefitDurationDays + " 天";
+        byId("group-presentation-revision").textContent = presentation.resourceRevision;
+        byId("group-motivation-key").value = presentation.motivationKey;
+        byId("group-motivation-template").value = presentation.motivationTemplate;
+        Object.keys(DEFAULT_GROUP_PRESENTATION_STATE_KEYS).forEach(function (state) {
+          var input = document.querySelector(".group-state-key[data-state=\"" + state + "\"]");
+          if (input) input.value = presentation.statusLabelKeys[state];
+          setKeyState(document.querySelector("[data-group-state-key-state=\"" + state + "\"]"), keyValid(presentation.statusLabelKeys[state]), false);
+        });
+        byId("group-presentation-state").value = presentation.simulatedState;
+        byId("group-completed-task-count").max = String(editorDraft.tasks.length);
+        byId("group-completed-task-count").value = String(presentation.simulatedCompletedTaskCount);
+        byId("task-window-remaining-days").value = String(presentation.simulatedTaskRemainingDays);
+        byId("benefit-remaining-days").value = String(presentation.simulatedBenefitRemainingDays);
+        setKeyState(document.querySelector("[data-key-state=\"group-presentation-key\"]"), keyValid(presentation.motivationKey), false);
+        updateGroupPresentationPreview();
+      }
+
+      function scopeOperators(field) {
+        if (["enum", "id", "lookup"].indexOf(field.type) >= 0) return ["IN"];
+        if (field.type === "date") return ["=", "BEFORE", "AFTER", "BETWEEN", "IS_EMPTY", "IS_NOT_EMPTY"];
+        return ["=", ">", ">=", "<", "<=", "BETWEEN"];
+      }
+      function taskOperators(field) {
+        return field.type === "date" ? ["=", "BEFORE", "AFTER"] : ["=", ">", ">=", "<", "<="];
+      }
+      function operatorLabel(operator) {
+        var labels = {IN:"IN", "=":"等于", ">":"大于", ">=":"大于等于", "<":"小于", "<=":"小于等于", BEFORE:"早于", AFTER:"晚于", BETWEEN:"区间", IS_EMPTY:"为空", IS_NOT_EMPTY:"不为空"};
+        return labels[operator] || operator;
+      }
+      function fieldOptions(selected, catalog) {
+        return catalog.map(function (field) {
+          return "<option value=\"" + esc(field.code) + "\"" + (field.code === selected ? " selected" : "") + ">" + esc(field.label) + "</option>";
+        }).join("");
+      }
+      function operatorOptions(selected, operators) {
+        return operators.map(function (operator) {
+          return "<option value=\"" + esc(operator) + "\"" + (operator === selected ? " selected" : "") + ">" + esc(operatorLabel(operator)) + "</option>";
+        }).join("");
+      }
+      function inputType(field) { return field.type === "date" ? "date" : (field.type === "number" || field.type === "percent") ? "number" : "text"; }
+      function numericAttrs(field) {
+        if (field.type === "percent") return " min=\"0\" max=\"100\" step=\"0.01\"";
+        if (field.type === "number") return " min=\"0\" step=\"1\"";
+        return "";
+      }
+      function scopeValueMarkup(condition, index, disabled) {
+        var field = fieldFor(condition.field);
+        if (condition.operator === "IS_EMPTY" || condition.operator === "IS_NOT_EMPTY") {
+          return "<div class=\"muted\" style=\"font-size:9px\">无需填写条件值</div>";
+        }
+        var first = "<input class=\"scope-value\" data-index=\"" + index + "\" aria-label=\"范围条件值 " + (index + 1) + "\" type=\"" + inputType(field) + "\" value=\"" + esc(condition.value) + "\" placeholder=\"" + esc(field.placeholder) + "\"" + numericAttrs(field) + disabled + ">";
+        if (condition.operator !== "BETWEEN") return first;
+        return "<div class=\"scope-value-pair\">" + first + "<span>至</span><input class=\"scope-value2\" data-index=\"" + index + "\" aria-label=\"范围条件结束值 " + (index + 1) + "\" type=\"" + inputType(field) + "\" value=\"" + esc(condition.value2) + "\" placeholder=\"结束值\"" + numericAttrs(field) + disabled + "></div>";
+      }
+
+      function renderScopeRows() {
+        if (!editorDraft) return;
+        var disabled = isEditorOnline() ? " disabled" : "";
+        var html = editorDraft.scope.map(function (condition, index) {
+          var field = fieldFor(condition.field);
+          var operators = scopeOperators(field);
+          if (operators.indexOf(condition.operator) < 0) condition.operator = operators[0];
+          return "<div class=\"condition-row\" data-scope-index=\"" + index + "\">" +
+            "<div class=\"condition-prefix" + (index ? " and" : "") + "\">" + (index ? "AND" : "WHERE") + "</div>" +
+            "<select class=\"scope-field\" data-index=\"" + index + "\" aria-label=\"商家范围字段 " + (index + 1) + "\"" + disabled + ">" + fieldOptions(condition.field, scopeCatalog) + "</select>" +
+            "<select class=\"scope-operator\" data-index=\"" + index + "\" aria-label=\"商家范围操作符 " + (index + 1) + "\"" + disabled + ">" + operatorOptions(condition.operator, operators) + "</select>" +
+            scopeValueMarkup(condition, index, disabled) +
+            "<button class=\"remove-condition editable-control\" data-action=\"remove-scope-condition\" data-index=\"" + index + "\"" + ((editorDraft.scope.length <= 1 || isEditorOnline()) ? " disabled" : "") + ">移除</button>" +
+          "</div>";
+        }).join("");
+        byId("scope-conditions").innerHTML = html || "<div class=\"empty-state\">至少需要 1 条商家范围条件。</div>";
+        var addScopeButton = document.querySelector("[data-action=\"add-scope-condition\"]");
+        if (addScopeButton) addScopeButton.disabled = isEditorOnline() || editorDraft.scope.length >= MAX_SCOPE;
+      }
+
+      function taskTargetInput(rule, taskIndex, ruleIndex, kind, disabled) {
+        var metric = taskMetricFor(rule.metric);
+        var value = kind === "target" ? rule.target : rule.current;
+        var label = kind === "target" ? "目标值" : "模拟当前值";
+        return "<input class=\"task-rule-" + kind + "\" data-task-index=\"" + taskIndex + "\" data-rule-index=\"" + ruleIndex + "\" aria-label=\"" + label + "\" title=\"" + label + "\" type=\"" + inputType(metric) + "\" value=\"" + esc(value) + "\" placeholder=\"" + label + "\"" + numericAttrs(metric) + disabled + ">";
+      }
+      function taskKeyState(kind, taskIndex, optional) {
+        return "<span class=\"key-state" + (optional ? "" : " valid") + "\" data-task-key-state=\"" + kind + "\" data-task-index=\"" + taskIndex + "\">" + (optional ? "链接为空时可不填" : "资源已登记") + "</span>";
+      }
+      function renderTasks() {
+        if (!editorDraft) return;
+        var disabled = isEditorOnline() ? " disabled" : "";
+        var html = editorDraft.tasks.map(function (task, taskIndex) {
+          normalizeTaskMotivation(task);
+          var rules = task.rules.map(function (rule, ruleIndex) {
+            var metric = taskMetricFor(rule.metric);
+            var join = ruleIndex ? "<div class=\"rule-join\">AND</div>" : "";
+            return join +
+              "<div class=\"rule-row\" data-task-index=\"" + taskIndex + "\" data-rule-index=\"" + ruleIndex + "\">" +
+                "<select class=\"task-rule-metric\" data-task-index=\"" + taskIndex + "\" data-rule-index=\"" + ruleIndex + "\" aria-label=\"任务规则指标\"" + disabled + ">" + fieldOptions(rule.metric, taskMetrics) + "</select>" +
+                "<select class=\"task-rule-op\" data-task-index=\"" + taskIndex + "\" data-rule-index=\"" + ruleIndex + "\" aria-label=\"任务规则操作符\"" + disabled + ">" + operatorOptions(rule.operator, taskOperators(metric)) + "</select>" +
+                taskTargetInput(rule, taskIndex, ruleIndex, "target", disabled) +
+                "<span class=\"rule-unit\">" + esc(metric.unit) + "</span>" +
+                taskTargetInput(rule, taskIndex, ruleIndex, "current", disabled) +
+                "<button class=\"btn btn-sm editable-control\" data-action=\"remove-task-rule\" data-task-index=\"" + taskIndex + "\" data-rule-index=\"" + ruleIndex + "\"" + ((task.rules.length <= 1 || isEditorOnline()) ? " disabled" : "") + ">移除</button>" +
+              "</div>";
+          }).join("");
+          var bindings = task.motivationBindings.map(function (binding, bindingIndex) {
+            return "<div class=\"binding-row\" data-task-index=\"" + taskIndex + "\" data-binding-index=\"" + bindingIndex + "\">" +
+              "<input class=\"mono motivation-binding-name\" data-task-index=\"" + taskIndex + "\" data-binding-index=\"" + bindingIndex + "\" value=\"" + esc(binding.name) + "\" aria-label=\"变量名\" placeholder=\"例如 menu_count\"" + disabled + ">" +
+              "<select class=\"motivation-binding-source\" data-task-index=\"" + taskIndex + "\" data-binding-index=\"" + bindingIndex + "\" aria-label=\"变量取值来源\"" + disabled + ">" + motivationSourceOptions(binding.source) + "</select>" +
+              "<div class=\"binding-calculation\">" + esc(bindingCalculationSummary(task, binding)) + "</div>" +
+              "<button class=\"btn btn-sm editable-control\" data-action=\"insert-motivation-variable\" data-task-index=\"" + taskIndex + "\" data-binding-index=\"" + bindingIndex + "\"" + (isEditorOnline() ? " disabled" : "") + ">插入文案</button>" +
+              "<button class=\"btn btn-sm editable-control\" data-action=\"remove-motivation-binding\" data-task-index=\"" + taskIndex + "\" data-binding-index=\"" + bindingIndex + "\"" + (isEditorOnline() ? " disabled" : "") + ">移除</button>" +
+            "</div>";
+          }).join("");
+          return "<article class=\"task-card\" data-task-card=\"" + taskIndex + "\">" +
+            "<div class=\"task-card-head\">" +
+              "<span class=\"task-index\">" + (taskIndex + 1) + "</span><strong>" + esc(task.managementName || "未命名任务") + "</strong><span class=\"mono\">" + esc(task.task_code) + "</span>" +
+              "<div class=\"task-actions\">" +
+                "<button class=\"btn btn-sm editable-control\" title=\"上移\" data-action=\"move-task\" data-direction=\"up\" data-task-index=\"" + taskIndex + "\"" + ((taskIndex === 0 || isEditorOnline()) ? " disabled" : "") + ">上移</button>" +
+                "<button class=\"btn btn-sm editable-control\" title=\"下移\" data-action=\"move-task\" data-direction=\"down\" data-task-index=\"" + taskIndex + "\"" + ((taskIndex === editorDraft.tasks.length - 1 || isEditorOnline()) ? " disabled" : "") + ">下移</button>" +
+                "<button class=\"btn btn-sm btn-danger editable-control\" data-action=\"delete-task\" data-task-index=\"" + taskIndex + "\"" + ((editorDraft.tasks.length <= 1 || isEditorOnline()) ? " disabled" : "") + ">删除</button>" +
+              "</div>" +
+            "</div>" +
+            "<div class=\"task-card-body\">" +
+              "<div class=\"task-keys task-basics\">" +
+                "<div class=\"field\"><label>后台管理名称<span class=\"required\">*</span></label><input class=\"task-field\" data-task-index=\"" + taskIndex + "\" data-task-field=\"managementName\" value=\"" + esc(task.managementName) + "\"" + disabled + "></div>" +
+                "<div class=\"field\"><label>任务名称 i18n Key<span class=\"required\">*</span>" + taskKeyState("titleKey", taskIndex, false) + "</label><input class=\"mono task-field i18n-input\" data-task-index=\"" + taskIndex + "\" data-task-field=\"titleKey\" value=\"" + esc(task.titleKey) + "\"" + disabled + "></div>" +
+                "<div class=\"field\"><label>任务描述 i18n Key<span class=\"required\">*</span>" + taskKeyState("descKey", taskIndex, false) + "</label><input class=\"mono task-field i18n-input\" data-task-index=\"" + taskIndex + "\" data-task-field=\"descKey\" value=\"" + esc(task.descKey) + "\"" + disabled + "></div>" +
+              "</div>" +
+              "<div class=\"rule-toolbar\"><div class=\"rule-label\">完成规则</div><span>" + task.rules.length + " / 3 · 固定 AND · 右侧“模拟当前值”用于预览</span><button class=\"btn btn-sm editable-control\" data-action=\"add-task-rule\" data-task-index=\"" + taskIndex + "\"" + ((task.rules.length >= MAX_RULES || isEditorOnline()) ? " disabled" : "") + ">添加规则</button></div>" +
+              rules +
+              "<div class=\"config-box\">" +
+                "<div class=\"config-box-head\"><strong>任务卡未完成提示</strong><span>i18n 资源模板决定变量位置；服务端只提供受控参数，不执行自定义公式</span></div>" +
+                "<div class=\"inline-fields\">" +
+                  "<div class=\"field\"><label>任务卡提示 i18n Key<span class=\"required\">*</span>" + taskKeyState("motivationKey", taskIndex, false) + "</label><input class=\"mono task-field i18n-input\" data-task-index=\"" + taskIndex + "\" data-task-field=\"motivationKey\" value=\"" + esc(task.motivationKey) + "\"" + disabled + "></div>" +
+                  "<div class=\"field\"><label>模拟数据状态</label><select class=\"task-mock-state\" data-task-index=\"" + taskIndex + "\"" + disabled + "><option value=\"READY\"" + (task.mockState === "READY" ? " selected" : "") + ">READY · 正常（含真实 0）</option><option value=\"KNOWN_NULL\"" + (task.mockState === "KNOWN_NULL" || task.mockState === "NULL" ? " selected" : "") + ">KNOWN_NULL · 业务空值</option><option value=\"MISSING\"" + (task.mockState === "MISSING" ? " selected" : "") + ">MISSING · 数据缺失</option><option value=\"STALE\"" + (task.mockState === "STALE" ? " selected" : "") + ">STALE · 数据过期</option></select></div>" +
+                "</div>" +
+                "<div class=\"resource-meta\" style=\"margin-top:10px\"><span class=\"badge badge-fixed\">单复数</span><span>zh-CN 资源样例</span><span>当前分支 <b>other</b></span><span>计数变量</span><select class=\"motivation-plural-selector\" data-task-index=\"" + taskIndex + "\"" + disabled + ">" + motivationPluralSelectorOptions(task) + "</select><span class=\"mono\">" + esc(task.motivationResourceRevision) + "</span></div>" +
+                "<div class=\"field\" style=\"margin-top:10px\"><label>资源原文 · zh-CN 样例<span class=\"required\">*</span><span class=\"key-state\" data-motivation-template-state=\"" + taskIndex + "\">待校验</span></label><textarea class=\"mono motivation-template\" data-task-index=\"" + taskIndex + "\" placeholder=\"例如 {menu_count}项商品需要补充商品描述或商品图片\"" + disabled + ">" + esc(selectedMotivationTemplate(task)) + "</textarea><div class=\"field-help\">直接把占位符放在需要展示的位置；必需语言资源存在性与变量一致性由 i18n 平台校验，本页不提供语言切换。</div></div>" +
+                "<div class=\"binding-toolbar\"><strong>变量绑定</strong><span>变量名可配置；取值只能来自 FIRST_UNMET_RULE</span><button class=\"btn btn-sm editable-control\" data-action=\"add-motivation-binding\" data-task-index=\"" + taskIndex + "\"" + ((task.motivationBindings.length >= MAX_MOTIVATION_BINDINGS || isEditorOnline()) ? " disabled" : "") + ">添加变量</button></div>" +
+                (bindings || "<div class=\"binding-empty\">当前文案未使用动态变量。点击“添加变量”后绑定数据来源，并插入到上方原文。</div>") +
+                "<div class=\"preview-box\" id=\"motivation-preview-" + taskIndex + "\"></div>" +
+              "</div>" +
+              "<div class=\"config-box\">" +
+                "<div class=\"config-box-head\"><strong>跳转按钮</strong><span>链接可不填；仅支持 Keeta 内部相对路径或已允许 Deep Link</span></div>" +
+                "<div class=\"inline-fields\">" +
+                  "<div class=\"field\"><label>按钮文案 i18n Key" + taskKeyState("ctaLabelKey", taskIndex, !task.ctaUrl) + "</label><input class=\"mono task-field i18n-input\" data-task-index=\"" + taskIndex + "\" data-task-field=\"ctaLabelKey\" value=\"" + esc(task.ctaLabelKey) + "\" placeholder=\"链接为空时可不填\"" + disabled + "></div>" +
+                  "<div class=\"field\"><label>跳转链接模板</label><input class=\"mono task-field cta-url\" data-task-index=\"" + taskIndex + "\" data-task-field=\"ctaUrl\" value=\"" + esc(task.ctaUrl) + "\" placeholder=\"例如 /products?shop_id={shop_id}\"" + disabled + "><div class=\"field-help\">可手动填写 {shop_id}、{region}、{task_group_id}、{task_id}、{task_instance_id}、{locale}；保存与上线时校验协议及占位符。</div></div>" +
+                "</div>" +
+              "</div>" +
+              "<div class=\"data-warning\"><strong>数据语义：</strong>真实 0 会参与规则计算；KNOWN_NULL、MISSING 与 STALE 分开处理，均不伪装成 0，且不展示误导性的激励文案。</div>" +
+            "</div>" +
+          "</article>";
+        }).join("");
+        byId("task-list").innerHTML = html || "<div class=\"empty-state\">至少保留 1 项任务。</div>";
+        byId("task-count").textContent = editorDraft.tasks.length + " / " + MAX_TASKS;
+        editorDraft.tasks.forEach(function (_, index) { updateTaskPreviews(index); });
+        updateGroupPresentationPreview();
+        applyEditorMode();
+      }
+
+      function parseLocalDateDay(value) {
+        var match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ""));
+        if (!match) return NaN;
+        var year = Number(match[1]);
+        var month = Number(match[2]);
+        var day = Number(match[3]);
+        var leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+        var daysInMonth = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+        if (year < 1 || month < 1 || month > 12 || day < 1 || day > daysInMonth[month - 1]) return NaN;
+        var shiftedYear = year - (month <= 2 ? 1 : 0);
+        var era = Math.floor(shiftedYear / 400);
+        var yearOfEra = shiftedYear - era * 400;
+        var shiftedMonth = month + (month > 2 ? -3 : 9);
+        var dayOfYear = Math.floor((153 * shiftedMonth + 2) / 5) + day - 1;
+        var dayOfEra = yearOfEra * 365 + Math.floor(yearOfEra / 4) - Math.floor(yearOfEra / 100) + dayOfYear;
+        return era * 146097 + dayOfEra - 719468;
+      }
+      function parseComparable(value, field) {
+        if (field.type === "date") return parseLocalDateDay(value);
+        if (String(value).trim() === "") return NaN;
+        return Number(value);
+      }
+      function ruleMet(rule) {
+        var field = taskMetricFor(rule.metric);
+        var current = parseComparable(rule.current, field);
+        var target = parseComparable(rule.target, field);
+        if (!Number.isFinite(current) || !Number.isFinite(target)) return {known:false, met:false, remaining:null, field:field};
+        var step = field.type === "percent" ? 0.01 : 1;
+        var met = false;
+        if (rule.operator === "=") met = current === target;
+        if (rule.operator === ">") met = current > target;
+        if (rule.operator === ">=") met = current >= target;
+        if (rule.operator === "<") met = current < target;
+        if (rule.operator === "<=") met = current <= target;
+        if (rule.operator === "BEFORE") met = current < target;
+        if (rule.operator === "AFTER") met = current > target;
+        var gap = Math.abs(target - current);
+        if (rule.operator === ">" && current <= target) gap = target - current + step;
+        if (rule.operator === ">=" && current < target) gap = target - current;
+        if (rule.operator === "<" && current >= target) gap = current - target + step;
+        if (rule.operator === "<=" && current > target) gap = current - target;
+        if (rule.operator === "AFTER" && current <= target) gap = target - current + 1;
+        if (rule.operator === "BEFORE" && current >= target) gap = current - target + 1;
+        if (field.type === "percent") gap = Number(gap.toFixed(2));
+        return {known:true, met:met, remaining:met ? 0 : gap, field:field, current:rule.current, target:rule.target};
+      }
+      function motivationDriver(task) {
+        var unmet = null;
+        var unknown = false;
+        task.rules.some(function (rule) {
+          var result = ruleMet(rule);
+          if (!result.known) { unknown = true; return true; }
+          if (!result.met) { result.rule = rule; unmet = result; return true; }
+          return false;
+        });
+        return {unknown:unknown, unmet:unmet, complete:!unknown && !unmet};
+      }
+      function formatMotivationValue(value) {
+        if (typeof value === "number") return Number.isInteger(value) ? String(value) : value.toFixed(2);
+        return String(value == null ? "" : value);
+      }
+      var metricSourceCopy = {
+        first_business_date:["首次营业日期","天"], open_business_days:["已开店天数","天"], onsale:["在售商品数","个"], with_image:["有图片的在售商品数","个"], coverage:["商品图片覆盖率","%"], promo:["在售 7 折及以下促销商品数","个"]
+      };
+      function localizedMetricPart(task, unmet, index) {
+        var pair = metricSourceCopy[unmet.field.code];
+        return pair ? pair[index] : (index ? unmet.field.unit : unmet.field.label.split(" · ")[0]);
+      }
+      function motivationSourceValue(task, source, unmet) {
+        if (!unmet) return "";
+        if (source === "CURRENT") return unmet.field.type === "date" ? unmet.current : Number(unmet.current);
+        if (source === "TARGET") return unmet.field.type === "date" ? unmet.target : Number(unmet.target);
+        if (source === "REMAINING") return unmet.remaining;
+        if (source === "UNIT") return localizedMetricPart(task, unmet, 1);
+        if (source === "METRIC_NAME") return localizedMetricPart(task, unmet, 0);
+        return "";
+      }
+      function remainingCalculation(unmet) {
+        if (!unmet || !unmet.rule) return "等待首条未达标规则";
+        var rule = unmet.rule;
+        var unit = unmet.field.type === "date" ? "天" : unmet.field.unit;
+        var current = formatMotivationValue(rule.current);
+        var target = formatMotivationValue(rule.target);
+        var result = formatMotivationValue(unmet.remaining) + unit;
+        var step = unmet.field.type === "percent" ? "0.01" : "1";
+        if (rule.operator === ">=") return "max(目标 " + target + " - 当前 " + current + ", 0) = " + result;
+        if (rule.operator === ">") return "max(目标 " + target + " - 当前 " + current + " + " + step + ", 0) = " + result;
+        if (rule.operator === "<=") return "max(当前 " + current + " - 目标 " + target + ", 0) = " + result;
+        if (rule.operator === "<") return "max(当前 " + current + " - 目标 " + target + " + " + step + ", 0) = " + result;
+        if (rule.operator === "AFTER") return "目标日与当前日的差值 + 1 = " + result;
+        if (rule.operator === "BEFORE") return "当前日与目标日的差值 + 1 = " + result;
+        return "|目标 " + target + " - 当前 " + current + "| = " + result;
+      }
+      function bindingCalculationSummary(task, binding) {
+        var driver = motivationDriver(task);
+        if (driver.unknown) return "模拟值缺失：不返回该变量";
+        if (!driver.unmet) return "任务已完成：不生成激励参数";
+        var value = motivationSourceValue(task, binding.source, driver.unmet);
+        if (binding.source === "REMAINING") return "REMAINING：" + remainingCalculation(driver.unmet);
+        if (binding.source === "CURRENT") return "CURRENT：首条未达标规则当前值 = " + value;
+        if (binding.source === "TARGET") return "TARGET：首条未达标规则目标值 = " + value;
+        if (binding.source === "UNIT") return "UNIT：字段目录注册单位 = " + (value || "无单位");
+        if (binding.source === "METRIC_NAME") return "METRIC_NAME：字段目录名称 = " + value;
+        return "仅允许受控来源，不支持公式";
+      }
+      function motivationPlaceholders(template) {
+        var values = [];
+        String(template || "").replace(/\{([a-z][a-z0-9_]*)\}/g, function (_, name) {
+          if (values.indexOf(name) < 0) values.push(name);
+          return _;
+        });
+        return values;
+      }
+      function motivationConfigErrors(task) {
+        normalizeTaskMotivation(task);
+        var errors = [];
+        if (!keyValid(task.motivationKey)) errors.push("i18n Key 格式或资源不存在");
+        if (task.motivationBindings.length > MAX_MOTIVATION_BINDINGS) errors.push("变量最多 " + MAX_MOTIVATION_BINDINGS + " 个");
+        var names = [];
+        task.motivationBindings.forEach(function (binding, index) {
+          var name = String(binding.name || "").trim();
+          if (!/^[a-z][a-z0-9_]{0,31}$/.test(name)) errors.push("变量 " + (index + 1) + " 名称需使用小写字母、数字或下划线");
+          if (names.indexOf(name) >= 0) errors.push("变量名 " + name + " 重复");
+          names.push(name);
+          if (!motivationSourceByCode[binding.source]) errors.push("变量 " + (name || index + 1) + " 的取值来源不受支持");
+        });
+        if (task.motivationResourceType === "PLURAL") {
+          var selector = String(task.motivationPluralSelector || "").trim();
+          var selectorBinding = task.motivationBindings.filter(function (binding) { return binding.name === selector; })[0];
+          if (!selectorBinding) errors.push("单复数计数变量必须绑定且出现在资源模板中");
+          else if (["CURRENT", "TARGET", "REMAINING"].indexOf(selectorBinding.source) < 0) errors.push("单复数计数变量必须绑定数字来源");
+        }
+        var template = String(task.motivationTemplate || "");
+        if (!template.trim()) errors.push("资源原文不能为空");
+        if (/[{}]/.test(template.replace(/\{[a-z][a-z0-9_]*\}/g, ""))) errors.push("资源原文存在非法占位符");
+        var placeholders = motivationPlaceholders(template);
+        placeholders.forEach(function (name) {
+          if (names.indexOf(name) < 0) errors.push("{" + name + "} 未绑定取值来源");
+        });
+        names.forEach(function (name) {
+          if (name && placeholders.indexOf(name) < 0) errors.push("资源原文未使用已绑定变量 {" + name + "}");
+        });
+        return errors.filter(function (value, index, array) { return array.indexOf(value) === index; });
+      }
+      function motivationParams(task, unmet) {
+        var params = {};
+        task.motivationBindings.forEach(function (binding) {
+          params[String(binding.name || "").trim()] = motivationSourceValue(task, binding.source, unmet);
+        });
+        return params;
+      }
+      function renderI18nResource(template, params) {
+        return String(template || "").replace(/\{([a-z][a-z0-9_]*)\}/g, function (_, name) {
+          return Object.prototype.hasOwnProperty.call(params, name) ? params[name] : _;
+        });
+      }
+      function motivationMarkup(task) {
+        normalizeTaskMotivation(task);
+        if (task.mockState === "KNOWN_NULL" || task.mockState === "NULL") return {className:"preview-box stale", html:"<strong>文案已隐藏</strong>当前指标为业务已知空值（KNOWN_NULL），不按真实 0 计算。"};
+        if (task.mockState === "MISSING") return {className:"preview-box stale", html:"<strong>文案已隐藏</strong>当前批次数据缺失（MISSING），商家端展示统一数据异常提示。"};
+        if (task.mockState === "STALE") return {className:"preview-box stale", html:"<strong>文案已隐藏</strong>数据已过期（STALE），等待下一成功快照后再展示激励文案。"};
+        var driver = motivationDriver(task);
+        if (driver.unknown) return {className:"preview-box stale", html:"<strong>文案已隐藏</strong>模拟当前值为空，按数据缺失处理。"};
+        if (driver.complete) return {className:"preview-box complete", html:"<strong>任务已完成</strong>所有规则均达标，任务卡未完成提示与跳转按钮自动隐藏。"};
+        var configErrors = motivationConfigErrors(task);
+        if (configErrors.length) return {className:"preview-box error", html:"<strong>资源模板阻断上线</strong>" + esc(configErrors[0])};
+        var params = motivationParams(task, driver.unmet);
+        var template = selectedMotivationTemplate(task);
+        var rendered = renderI18nResource(template, params);
+        var calculation = task.motivationBindings.map(function (binding) {
+          return "{" + esc(binding.name) + "} ← " + esc(bindingCalculationSummary(task, binding));
+        }).join("<br>");
+        return {
+          className:"preview-box",
+          html:"<strong>商家端模拟预览 · zh-CN 资源样例 · other</strong><div class=\"rendered-copy\">" + esc(rendered) + "</div>" + calculation + "<div class=\"preview-call\">i18n(\"" + esc(task.motivationKey) + "\", " + esc(JSON.stringify(params)) + ") · driver = FIRST_UNMET_RULE</div>"
+        };
+      }
+
+      var allowedLinkVariables = ["shop_id", "region", "task_group_id", "task_id", "task_instance_id", "locale"];
+      var mockLinkValues = {
+        shop_id:"10028018",
+        region:"BRA",
+        task_group_id:"tg_20260823_001",
+        task_id:"task_demo_001",
+        task_instance_id:"ti_20260823_8801",
+        locale:"pt-BR"
+      };
+      function validateLink(task) {
+        var template = String(task.ctaUrl || "").trim();
+        if (!template) return {ok:true, empty:true, message:"未设置链接：商家端隐藏跳转按钮。"};
+        if (!keyValid(task.ctaLabelKey)) return {ok:false, message:"已填写链接，按钮文案 i18n Key 必填且需通过 pt-BR 校验。"};
+        var internalPath = /^\/(?!\/)[A-Za-z0-9_/?=&.{}%-]+$/.test(template);
+        var deepLink = /^keeta:\/\/(merchant|product|promotion)\/[A-Za-z0-9_/?=&.{}%-]+$/.test(template);
+        if (!internalPath && !deepLink) return {ok:false, message:"非法链接：仅允许 Keeta 内部相对路径，或 keeta://merchant|product|promotion/ 白名单 Deep Link。"};
+        var tokens = template.match(/\{([a-zA-Z0-9_]+)\}/g) || [];
+        var unknown = tokens.map(function (token) { return token.slice(1, -1); }).filter(function (name) { return allowedLinkVariables.indexOf(name) < 0; });
+        if (unknown.length) return {ok:false, message:"存在未授权参数：" + unknown.join(", ") + "。"};
+        if (/[{}]/.test(template.replace(/\{[a-zA-Z0-9_]+\}/g, ""))) return {ok:false, message:"链接模板中存在无法解析的括号或占位符。"};
+        var linkValues = {};
+        Object.keys(mockLinkValues).forEach(function (name) { linkValues[name] = mockLinkValues[name]; });
+        linkValues.task_id = task.task_id || mockLinkValues.task_id;
+        linkValues.task_group_id = editorDraft ? editorDraft.code : mockLinkValues.task_group_id;
+        template.replace(/\{([a-zA-Z0-9_]+)\}/g, function (_, name) { return encodeURIComponent(linkValues[name]); });
+        return {ok:true, empty:false};
+      }
+      function updateTaskPreviews(index) {
+        if (!editorDraft || !editorDraft.tasks[index]) return;
+        var task = editorDraft.tasks[index];
+        var templateState = document.querySelector("[data-motivation-template-state=\"" + index + "\"]");
+        if (templateState) {
+          var templateErrors = motivationConfigErrors(task);
+          templateState.textContent = templateErrors.length ? templateErrors[0] : "资源契约与变量一致";
+          templateState.className = "key-state " + (templateErrors.length ? "invalid" : "valid");
+        }
+        var motivation = byId("motivation-preview-" + index);
+        if (motivation) {
+          var state = motivationMarkup(task);
+          motivation.className = state.className;
+          motivation.innerHTML = state.html;
+        }
+      }
+
+      function scopeValueValid(condition) {
+        var field = fieldFor(condition.field);
+        if (condition.operator === "IS_EMPTY" || condition.operator === "IS_NOT_EMPTY") return true;
+        var values = [condition.value];
+        if (condition.operator === "BETWEEN") values.push(condition.value2);
+        var valid = values.every(function (value) {
+          if (String(value).trim() === "") return false;
+          if (field.type === "date") {
+            var rawDate = String(value);
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) return false;
+            var parsedDate = new Date(rawDate + "T00:00:00Z");
+            return !Number.isNaN(parsedDate.getTime()) && parsedDate.toISOString().slice(0, 10) === rawDate;
+          }
+          if (field.type === "number" || field.type === "percent") {
+            var number = Number(value);
+            if (!Number.isFinite(number) || number < 0) return false;
+            if (field.type === "number" && !Number.isInteger(number)) return false;
+            if (field.type === "percent" && number > 100) return false;
+          }
+          if ((field.type === "id" || field.type === "lookup") && !/^\d+(,\s*\d+)*$/.test(String(value).trim())) return false;
+          if (field.type === "enum" && !/^[A-Z0-9_]{2,12}(,\s*[A-Z0-9_]{2,12})*$/.test(String(value).trim())) return false;
+          return true;
+        });
+        if (!valid) return false;
+        if (condition.operator === "BETWEEN") {
+          var start = parseComparable(condition.value, field);
+          var end = parseComparable(condition.value2, field);
+          return Number.isFinite(start) && Number.isFinite(end) && start <= end;
+        }
+        return true;
+      }
+      function validateGroupData(group) {
+        var errors = [];
+        if (!String(group.name || "").trim()) errors.push("后台管理名称不能为空");
+        if (!keyValid(group.groupTitleKey) || !keyValid(group.groupDescKey)) errors.push("任务组 i18n Key 未通过资源校验");
+        groupPresentationErrors(group).forEach(function (message) { errors.push("新商动态展示：" + message); });
+        if (group.scope.length < 1 || group.scope.length > MAX_SCOPE) errors.push("商家范围必须为 1—" + MAX_SCOPE + " 条");
+        group.scope.forEach(function (condition, index) {
+          var field = fieldFor(condition.field);
+          if (scopeOperators(field).indexOf(condition.operator) < 0 || !scopeValueValid(condition)) errors.push("商家范围第 " + (index + 1) + " 条不完整或值类型不正确");
+        });
+        if (group.tasks.length < 1 || group.tasks.length > MAX_TASKS) errors.push("任务数量必须为 1—" + MAX_TASKS + " 项");
+        var ids = {};
+        var codes = {};
+        group.tasks.forEach(function (task, taskIndex) {
+          if (!task.task_id || ids[task.task_id] || !task.task_code || codes[task.task_code]) errors.push("任务 " + (taskIndex + 1) + " 的稳定 ID / Code 无效或重复");
+          ids[task.task_id] = true;
+          codes[task.task_code] = true;
+          if (!String(task.managementName || "").trim()) errors.push("任务 " + (taskIndex + 1) + " 的后台管理名称不能为空");
+          if (!keyValid(task.titleKey) || !keyValid(task.descKey) || !keyValid(task.motivationKey)) errors.push("任务 " + (taskIndex + 1) + " 的必填 i18n Key 未通过校验");
+          motivationConfigErrors(task).forEach(function (message) { errors.push("任务 " + (taskIndex + 1) + " 动态文案：" + message); });
+          if (task.rules.length < 1 || task.rules.length > MAX_RULES) errors.push("任务 " + (taskIndex + 1) + " 必须配置 1—" + MAX_RULES + " 条规则");
+          task.rules.forEach(function (rule, ruleIndex) {
+            var metric = taskMetricFor(rule.metric);
+            if (taskOperators(metric).indexOf(rule.operator) < 0 || !Number.isFinite(parseComparable(rule.target, metric))) errors.push("任务 " + (taskIndex + 1) + " 第 " + (ruleIndex + 1) + " 条规则无效");
+            if (metric.type !== "date" && Number(rule.target) < 0) errors.push("任务阈值不能为负数");
+            if (metric.type === "percent" && Number(rule.target) > 100) errors.push("图片覆盖率阈值需在 0—100% 之间");
+          });
+          var link = validateLink(task);
+          if (!link.ok) errors.push("任务 " + (taskIndex + 1) + "：" + link.message);
+        });
+        return errors.filter(function (value, index, array) { return array.indexOf(value) === index; });
+      }
+
+      function setKeyState(element, valid, optional) {
+        if (!element) return;
+        element.textContent = optional ? "链接为空时可不填" : valid ? "资源已登记" : "格式或资源不存在";
+        element.className = "key-state" + (optional ? "" : valid ? " valid" : " invalid");
+      }
+      function validateKeys(announce) {
+        if (!editorDraft) return false;
+        var valid = true;
+        setKeyState(document.querySelector("[data-key-state=\"group-title-key\"]"), keyValid(editorDraft.groupTitleKey), false);
+        setKeyState(document.querySelector("[data-key-state=\"group-desc-key\"]"), keyValid(editorDraft.groupDescKey), false);
+        if (!keyValid(editorDraft.groupTitleKey) || !keyValid(editorDraft.groupDescKey)) valid = false;
+        var count = 2;
+        if (editorDraft.type === "NEW_MERCHANT") {
+          var presentation = normalizeGroupPresentation(editorDraft);
+          var presentationKeyOk = keyValid(presentation.motivationKey);
+          setKeyState(document.querySelector("[data-key-state=\"group-presentation-key\"]"), presentationKeyOk, false);
+          if (!presentationKeyOk || groupPresentationErrors(editorDraft).length) valid = false;
+          count += 1;
+          Object.keys(DEFAULT_GROUP_PRESENTATION_STATE_KEYS).forEach(function (state) {
+            var stateKeyOk = keyValid(presentation.statusLabelKeys[state]);
+            setKeyState(document.querySelector("[data-group-state-key-state=\"" + state + "\"]"), stateKeyOk, false);
+            if (!stateKeyOk) valid = false;
+            count += 1;
+          });
+          updateGroupPresentationPreview();
+        }
+        editorDraft.tasks.forEach(function (task, index) {
+          ["titleKey", "descKey", "motivationKey"].forEach(function (kind) {
+            var ok = keyValid(task[kind]);
+            var state = document.querySelector("[data-task-key-state=\"" + kind + "\"][data-task-index=\"" + index + "\"]");
+            setKeyState(state, ok, false);
+            if (!ok) valid = false;
+            count += 1;
+          });
+          if (motivationConfigErrors(task).length) valid = false;
+          count += 1;
+          var ctaOptional = !task.ctaUrl;
+          var ctaOk = ctaOptional || keyValid(task.ctaLabelKey);
+          setKeyState(document.querySelector("[data-task-key-state=\"ctaLabelKey\"][data-task-index=\"" + index + "\"]"), ctaOk, ctaOptional);
+          if (!ctaOk) valid = false;
+          if (!ctaOptional) count += 1;
+        });
+        if (announce) showToast(valid ? "i18n 校验通过" : "存在阻断项", valid ? count + " 个 Key / 资源契约及变量绑定通过模拟校验；必需语言由 i18n 平台校验。" : "请检查已登记 i18n Key、资源原文和占位符绑定，Key 不限定 merchant_task 前缀。", valid ? "success" : "warning");
+        return valid;
+      }
+
+      function conditionSummary(condition) {
+        var field = fieldFor(condition.field);
+        var value = (condition.operator === "IS_EMPTY" || condition.operator === "IS_NOT_EMPTY") ? "" : " " + condition.value + (condition.operator === "BETWEEN" ? "—" + condition.value2 : "");
+        return field.label.split(" · ")[0].split(" → ")[0] + " " + operatorLabel(condition.operator) + value;
+      }
+      function updateList() {
+        ["new", "non"].forEach(function (key) {
+          var group = groups[key];
+          document.querySelector("[data-bind=\"" + key + "-name\"]").textContent = group.name;
+          document.querySelector("[data-bind=\"" + key + "-task-count\"]").textContent = String(group.tasks.length);
+          document.querySelector("[data-bind=\"" + key + "-hit\"]").textContent = group.hit;
+          document.querySelector("[data-bind=\"" + key + "-updated\"]").textContent = group.updated;
+          var summary = group.scope.slice(0, 2).map(conditionSummary).join("；");
+          document.querySelector("[data-bind=\"" + key + "-scope\"]").innerHTML = esc(summary || "未配置") + "<small>" + group.scope.length + " 条条件 · 固定 AND</small>";
+          var status = document.querySelector("[data-bind=\"" + key + "-status\"]");
+          status.textContent = group.status === "online" ? "已上线" : "已下线";
+          status.className = "badge " + (group.status === "online" ? "badge-online" : "badge-offline");
+          var dirty = document.querySelector("[data-bind=\"" + key + "-dirty\"]");
+          var pendingBatch = group.status === "online" && group.activationState === "PENDING_BATCH";
+          var savedOffline = group.status === "offline" && group.dirty;
+          dirty.textContent = pendingBatch ? "待下一批生效" : "已保存待上线";
+          dirty.classList.toggle("hidden", !(pendingBatch || savedOffline));
+          document.querySelector("[data-bind=\"" + key + "-edit\"]").textContent = group.status === "online" ? "查看" : "编辑";
+          var toggle = document.querySelector("[data-bind=\"" + key + "-toggle\"]");
+          toggle.textContent = group.status === "online" ? "下线" : "上线";
+          toggle.className = "btn btn-sm " + (group.status === "online" ? "btn-danger" : "btn-primary");
+        });
+      }
+
+      function showPage(page) {
+        ["list", "editor", "logs"].forEach(function (name) { byId("page-" + name).classList.toggle("hidden", name !== page); });
+        all(".nav-button").forEach(function (button) {
+          button.classList.toggle("active", button.getAttribute("data-page") === page || (page === "editor" && button.getAttribute("data-page") === "list"));
+        });
+        byId("breadcrumb-current").textContent = page === "logs" ? "操作日志" : page === "editor" ? "编辑任务组" : "任务组";
+        window.scrollTo(0, 0);
+      }
+
+      function setEditor(groupKey) {
+        currentGroup = groupKey;
+        editorDraft = clone(groups[groupKey]);
+        byId("editor-title").textContent = (editorDraft.status === "online" ? "查看" : "编辑") + editorDraft.name;
+        byId("management-name").value = editorDraft.name;
+        byId("group-code").value = editorDraft.code;
+        byId("group-type").innerHTML = "<option>" + esc(editorDraft.type) + "</option>";
+        byId("display-status").value = editorDraft.status === "online" ? (editorDraft.activationState === "PENDING_BATCH" ? "已上线 · 待下一批生效" : "已上线 · 已生效") : "已下线";
+        byId("group-title-key").value = editorDraft.groupTitleKey;
+        byId("group-desc-key").value = editorDraft.groupDescKey;
+        byId("preview-hit-count").textContent = editorDraft.hit;
+        renderScopeRows();
+        renderTasks();
+        renderGroupPresentation();
+        validateKeys(false);
+        applyEditorMode();
+        closeModals();
+        showPage("editor");
+      }
+
+      function applyEditorMode() {
+        if (!editorDraft) return;
+        var online = isEditorOnline();
+        byId("display-status").value = online ? (editorDraft.activationState === "PENDING_BATCH" ? "已上线 · 待下一批生效" : "已上线 · 已生效") : "已下线";
+        byId("editor-title").textContent = (online ? "查看" : "编辑") + editorDraft.name;
+        var banner = byId("editor-state-banner");
+        banner.className = "editor-state-banner" + (online ? "" : " editable");
+        banner.innerHTML = online
+          ? "<div><strong>当前已上线，仅可查看</strong><br>为了避免线上配置被直接修改，请先下线任务组；下线确认后所有配置项才会解锁。</div><button class=\"btn btn-danger\" data-action=\"offline-current\">下线后编辑</button>"
+          : "<div><strong>当前已下线，可以编辑</strong><br>保存配置不会自动上线；命中预估、i18n 与链接校验通过后，返回列表手动上线。</div>";
+        all("#page-editor input:not([readonly]), #page-editor select:not(#group-type), #page-editor textarea, #page-editor .editable-control").forEach(function (control) {
+          control.disabled = online;
+        });
+        if (!online) {
+          var addScope = document.querySelector("[data-action=\"add-scope-condition\"]");
+          var addTaskButton = document.querySelector("[data-action=\"add-task\"]");
+          if (addScope) addScope.disabled = editorDraft.scope.length >= MAX_SCOPE;
+          if (addTaskButton) addTaskButton.disabled = editorDraft.tasks.length >= MAX_TASKS;
+          all("[data-action=\"remove-scope-condition\"]").forEach(function (button) { button.disabled = editorDraft.scope.length <= 1; });
+          all("[data-action=\"move-task\"]").forEach(function (button) {
+            var index = Number(button.getAttribute("data-task-index"));
+            button.disabled = button.getAttribute("data-direction") === "up" ? index === 0 : index === editorDraft.tasks.length - 1;
+          });
+          all("[data-action=\"delete-task\"]").forEach(function (button) { button.disabled = editorDraft.tasks.length <= 1; });
+          all("[data-action=\"add-task-rule\"]").forEach(function (button) {
+            button.disabled = editorDraft.tasks[Number(button.getAttribute("data-task-index"))].rules.length >= MAX_RULES;
+          });
+          all("[data-action=\"remove-task-rule\"]").forEach(function (button) {
+            button.disabled = editorDraft.tasks[Number(button.getAttribute("data-task-index"))].rules.length <= 1;
+          });
+          all("[data-action=\"add-motivation-binding\"]").forEach(function (button) {
+            var task = editorDraft.tasks[Number(button.getAttribute("data-task-index"))];
+            button.disabled = !task || task.motivationBindings.length >= MAX_MOTIVATION_BINDINGS;
+          });
+        }
+        byId("group-type").disabled = true;
+        byId("save-button").disabled = online;
+        byId("save-help").textContent = online ? "当前配置已上线并锁定。下线后才能编辑。" : "保存后仍保持下线；完成命中预估与资源校验后，返回列表重新上线并在下一成功 T+1 生效。";
+      }
+      function markScopeChanged() {
+        editorDraft.checks.estimated = false;
+        byId("preview-hit-count").textContent = "待重新预估";
+      }
+      function markConfigChanged() {
+        if (!editorDraft) return;
+      }
+
+      function addTask() {
+        if (isEditorOnline()) return;
+        if (editorDraft.tasks.length >= MAX_TASKS) {
+          showToast("已达上限", "每个任务组最多配置 " + MAX_TASKS + " 项任务。", "warning");
+          return;
+        }
+        taskSequence += 1;
+        var suffix = Date.now().toString(36) + "-" + taskSequence;
+        editorDraft.tasks.push({
+          task_id:"task-" + suffix,
+          task_code:"TASK_" + suffix.replace(/-/g, "_").toUpperCase(),
+          managementName:"未命名任务",
+          titleKey:"merchant_task.task.new_" + taskSequence + ".title",
+          descKey:"merchant_task.task.new_" + taskSequence + ".description",
+          rules:[{metric:"onsale", operator:">=", target:"1", current:"0"}],
+          motivationKey:"merchant_task.task.new_" + taskSequence + ".gap",
+          motivationTemplate:"再完成{remaining}{unit}「{metric_name}」即可完成",
+          motivationBindings:[
+            {name:"remaining", source:"REMAINING"},
+            {name:"unit", source:"UNIT"},
+            {name:"metric_name", source:"METRIC_NAME"}
+          ],
+          motivationResourceType:"PLURAL",
+          motivationVariant:"other",
+          motivationPluralSelector:"remaining",
+          motivationResourceRevision:"i18n_draft_new_" + taskSequence,
+          mockState:"READY",
+          ctaLabelKey:"",
+          ctaUrl:""
+        });
+        markConfigChanged();
+        renderTasks();
+        showToast("任务已添加", "已生成不可修改、不可复用的稳定 task_id / task_code。", "success");
+      }
+      function deleteTask(index) {
+        if (isEditorOnline() || editorDraft.tasks.length <= 1 || !editorDraft.tasks[index]) return;
+        var task = editorDraft.tasks[index];
+        pendingDeleteIndex = index;
+        byId("delete-task-name").textContent = task.managementName;
+        byId("modal-delete-task").classList.remove("hidden");
+      }
+      function confirmDeleteTask() {
+        var index = pendingDeleteIndex;
+        if (index == null || isEditorOnline() || editorDraft.tasks.length <= 1 || !editorDraft.tasks[index]) return;
+        var task = editorDraft.tasks[index];
+        editorDraft.deletedTasks.push({deletedAt:"刚刚", snapshot:clone(task)});
+        editorDraft.tasks.splice(index, 1);
+        pendingDeleteIndex = null;
+        closeModals();
+        markConfigChanged();
+        renderTasks();
+        showToast("任务已删除", "任务快照已写入本次配置的审计记录，稳定 ID 不会复用。", "success");
+      }
+      function moveTask(index, direction) {
+        if (isEditorOnline()) return;
+        var target = direction === "up" ? index - 1 : index + 1;
+        if (target < 0 || target >= editorDraft.tasks.length) return;
+        var item = editorDraft.tasks.splice(index, 1)[0];
+        editorDraft.tasks.splice(target, 0, item);
+        markConfigChanged();
+        renderTasks();
+      }
+      function addRule(taskIndex) {
+        if (isEditorOnline()) return;
+        var task = editorDraft.tasks[taskIndex];
+        if (!task || task.rules.length >= MAX_RULES) return;
+        task.rules.push({metric:"onsale", operator:">=", target:"1", current:"0"});
+        markConfigChanged();
+        renderTasks();
+      }
+      function removeRule(taskIndex, ruleIndex) {
+        if (isEditorOnline()) return;
+        var task = editorDraft.tasks[taskIndex];
+        if (!task || task.rules.length <= 1) return;
+        task.rules.splice(ruleIndex, 1);
+        markConfigChanged();
+        renderTasks();
+      }
+      function addMotivationBinding(taskIndex) {
+        if (isEditorOnline()) return;
+        var task = editorDraft.tasks[taskIndex];
+        if (!task) return;
+        normalizeTaskMotivation(task);
+        if (task.motivationBindings.length >= MAX_MOTIVATION_BINDINGS) {
+          showToast("已达上限", "每项动态文案最多绑定 " + MAX_MOTIVATION_BINDINGS + " 个变量。", "warning");
+          return;
+        }
+        var sequence = task.motivationBindings.length + 1;
+        var name = "variable_" + sequence;
+        var used = task.motivationBindings.map(function (binding) { return binding.name; });
+        while (used.indexOf(name) >= 0) { sequence += 1; name = "variable_" + sequence; }
+        task.motivationBindings.push({name:name, source:"REMAINING"});
+        markConfigChanged();
+        renderTasks();
+        showToast("变量已添加", "请配置变量名与受控来源，再通过“插入文案”决定占位符位置。", "success");
+      }
+      function removeMotivationBinding(taskIndex, bindingIndex) {
+        if (isEditorOnline()) return;
+        var task = editorDraft.tasks[taskIndex];
+        if (!task || !task.motivationBindings[bindingIndex]) return;
+        task.motivationBindings.splice(bindingIndex, 1);
+        markConfigChanged();
+        renderTasks();
+      }
+
+      function validateScopeOnly() {
+        if (!editorDraft.scope.length) return false;
+        return editorDraft.scope.every(function (condition) { return scopeValueValid(condition); });
+      }
+      function previewScope() {
+        if (isEditorOnline()) return;
+        if (!validateScopeOnly()) {
+          showToast("无法预估", "请先补全商家范围条件，并检查日期、数字和百分比格式。", "warning");
+          return;
+        }
+        var result = byId("scope-preview");
+        var count = byId("preview-hit-count");
+        result.style.opacity = ".55";
+        count.textContent = "计算中";
+        window.setTimeout(function () {
+          var base = editorDraft.type === "NEW_MERCHANT" ? 12480 : 26700;
+          var factor = Math.max(.12, 1 - editorDraft.scope.length * .12);
+          var estimate = Math.round(base * factor);
+          editorDraft.hit = estimate.toLocaleString("en-US");
+          editorDraft.checks.estimated = true;
+          count.textContent = editorDraft.hit;
+          result.style.opacity = "1";
+          showToast("命中预估完成", "已使用 " + SNAPSHOT_DATE + " 最新成功快照；上线时会再次校验空范围。", "success");
+        }, 520);
+      }
+
+      function saveDraft() {
+        if (!editorDraft || isEditorOnline()) {
+          showToast("当前不可编辑", "请先下线任务组。", "warning");
+          return;
+        }
+        editorDraft.name = byId("management-name").value.trim();
+        editorDraft.groupTitleKey = byId("group-title-key").value.trim();
+        editorDraft.groupDescKey = byId("group-desc-key").value.trim();
+        var errors = validateGroupData(editorDraft);
+        validateKeys(false);
+        if (errors.length) {
+          showToast("无法保存", errors.slice(0, 3).join("；") + (errors.length > 3 ? "；另有 " + (errors.length - 3) + " 项" : ""), "warning");
+          return;
+        }
+        editorDraft.dirty = true;
+        editorDraft.updated = "刚刚";
+        groups[currentGroup] = clone(editorDraft);
+        updateList();
+        addLog("保存配置", editorDraft.name, "已保存下线配置与前后快照；稳定 ID、删除历史均保留", "Lucas Martins", "待上线");
+        showPage("list");
+        showToast("配置已保存", editorDraft.checks.estimated ? "配置仍保持下线，可在列表执行上线。" : "配置仍保持下线；上线前请完成命中预估。", "success");
+      }
+
+      function openAction(groupKey, action, origin) {
+        var group = groups[groupKey];
+        if (action === "online") {
+          var errors = validateGroupData(group);
+          if (!group.checks.estimated) errors.push("尚未完成最新范围命中预估");
+          if (errors.length) {
+            setEditor(groupKey);
+            showToast("上线被阻断", errors.slice(0, 3).join("；") + (errors.length > 3 ? "；请继续修正" : ""), "warning");
+            return;
+          }
+        }
+        pendingAction = {group:groupKey, action:action, origin:origin || "list"};
+        var offline = action === "offline";
+        byId("action-modal-title").textContent = offline ? "确认下线任务组" : "确认上线任务组";
+        byId("action-modal-desc").textContent = offline ? "下线后 10 分钟内停止新进入与未完成任务展示；已进入 BENEFIT_PENDING / BENEFIT_ACTIVE 的新商仅保留权益状态至结束。配置项随后解锁。" : "提交后立即锁定为 ONLINE，并在下一成功 T+1 批次原子生效。";
+        byId("modal-group-name").textContent = group.name;
+        byId("modal-hit").textContent = group.hit;
+        byId("modal-task-count").textContent = String(group.tasks.length);
+        byId("action-confirm-copy").textContent = offline ? "我已确认下线影响范围，并理解未完成商家停止展示、待生效或已生效权益保留状态入口。" : "我已完成命中预估、i18n 与链接校验，并核对范围和任务规则。";
+        byId("action-submit").textContent = offline ? "确认下线" : "确认上线";
+        byId("action-submit").className = "btn " + (offline ? "btn-danger" : "btn-primary");
+        byId("action-reason").value = "";
+        byId("action-confirm-check").checked = false;
+        byId("modal-action").classList.remove("hidden");
+        byId("action-reason").focus();
+      }
+      function confirmAction() {
+        if (!pendingAction) return;
+        var reason = byId("action-reason").value.trim();
+        if (!reason || !byId("action-confirm-check").checked) {
+          showToast("还不能确认", "请填写操作原因并勾选确认项。", "warning");
+          return;
+        }
+        var pending = pendingAction;
+        var group = groups[pending.group];
+        var offline = pending.action === "offline";
+        group.status = offline ? "offline" : "online";
+        group.activationState = offline ? "INACTIVE" : "PENDING_BATCH";
+        if (!offline) group.dirty = false;
+        group.updated = "刚刚";
+        updateList();
+        addLog(offline ? "下线" : "上线", group.name, (offline ? "停止新进入与未完成展示，保留 pending/active 权益状态；原因：" : "立即锁定，下一成功 T+1 原子生效；原因：") + reason, "Lucas Martins", "成功");
+        closeModals();
+        pendingAction = null;
+        if (pending.origin === "editor") setEditor(pending.group);
+        showToast(offline ? "已下线，可开始编辑" : "上线已提交", offline ? "编辑器已解锁；保存配置后需重新上线。" : "将在下一成功 T+1 批次生效。", "success");
+      }
+
+      function addLog(action, group, detail, operator, result) {
+        var item = document.createElement("li");
+        item.className = "log-item";
+        var badgeClass = result === "成功" ? "badge-online" : result === "待上线" ? "badge-draft" : "badge-type";
+        item.innerHTML = "<div><strong>" + esc(action) + "</strong><small>刚刚</small></div><div>" + esc(group) + "<small>" + esc(detail) + "</small></div><div>" + esc(operator) + "<small>Brazil 发布者</small></div><div><span class=\"badge " + badgeClass + "\">" + esc(result) + "</span></div>";
+        byId("log-list").insertBefore(item, byId("log-list").firstChild);
+      }
+      function showToast(title, copy, type) {
+        window.clearTimeout(toastTimer);
+        byId("toast-title").textContent = title;
+        byId("toast-title").style.color = type === "warning" ? "var(--warning)" : "var(--success)";
+        byId("toast-copy").textContent = copy;
+        byId("toast").classList.remove("hidden");
+        toastTimer = window.setTimeout(function () { byId("toast").classList.add("hidden"); }, 4200);
+      }
+      function closeModals() {
+        all(".modal-layer").forEach(function (modal) { modal.classList.add("hidden"); });
+        pendingDeleteIndex = null;
+      }
+
+      function markTaskKeyPending(input) {
+        var taskIndex = input.getAttribute("data-task-index");
+        var kind = input.getAttribute("data-task-field");
+        var state = document.querySelector("[data-task-key-state=\"" + kind + "\"][data-task-index=\"" + taskIndex + "\"]");
+        if (state) { state.textContent = "待校验"; state.className = "key-state"; }
+      }
+
+      document.addEventListener("click", function (event) {
+        var button = event.target.closest("[data-action], [data-page]");
+        if (!button || button.disabled) return;
+        var page = button.getAttribute("data-page");
+        if (page) { showPage(page); return; }
+        var action = button.getAttribute("data-action");
+        if (action === "edit-group") setEditor(button.getAttribute("data-group"));
+        if (action === "back-list") { editorDraft = null; showPage("list"); }
+        if (action === "new-group") byId("modal-new").classList.remove("hidden");
+        if (action === "open-dictionary") byId("modal-dictionary").classList.remove("hidden");
+        if (action === "close-modal") closeModals();
+        if (action === "validate-keys") validateKeys(true);
+        if (action === "save-draft") saveDraft();
+        if (action === "preview-scope") previewScope();
+        if (action === "offline-current") openAction(currentGroup, "offline", "editor");
+        if (action === "add-scope-condition") {
+          if (isEditorOnline()) return;
+          if (editorDraft.scope.length >= MAX_SCOPE) showToast("已达上限", "商家范围最多支持 " + MAX_SCOPE + " 条条件，条件间固定为 AND。", "warning");
+          else { editorDraft.scope.push({field:"first_city_id", operator:"IN", value:"", value2:""}); markScopeChanged(); renderScopeRows(); }
+        }
+        if (action === "remove-scope-condition") {
+          if (!isEditorOnline() && editorDraft.scope.length > 1) {
+            editorDraft.scope.splice(Number(button.getAttribute("data-index")), 1);
+            markScopeChanged();
+            renderScopeRows();
+          }
+        }
+        if (action === "add-task") addTask();
+        if (action === "delete-task") deleteTask(Number(button.getAttribute("data-task-index")));
+        if (action === "confirm-delete-task") confirmDeleteTask();
+        if (action === "move-task") moveTask(Number(button.getAttribute("data-task-index")), button.getAttribute("data-direction"));
+        if (action === "add-task-rule") addRule(Number(button.getAttribute("data-task-index")));
+        if (action === "remove-task-rule") removeRule(Number(button.getAttribute("data-task-index")), Number(button.getAttribute("data-rule-index")));
+        if (action === "add-motivation-binding") addMotivationBinding(Number(button.getAttribute("data-task-index")));
+        if (action === "remove-motivation-binding") removeMotivationBinding(Number(button.getAttribute("data-task-index")), Number(button.getAttribute("data-binding-index")));
+        if (action === "insert-motivation-variable") {
+          var motivationTaskIndex = Number(button.getAttribute("data-task-index"));
+          var bindingIndex = Number(button.getAttribute("data-binding-index"));
+          var motivationTask = editorDraft.tasks[motivationTaskIndex];
+          var binding = motivationTask && motivationTask.motivationBindings[bindingIndex];
+          var bindingName = binding ? String(binding.name || "").trim() : "";
+          if (!/^[a-z][a-z0-9_]{0,31}$/.test(bindingName)) {
+            showToast("无法插入变量", "请先填写合法变量名：小写字母开头，仅含小写字母、数字或下划线。", "warning");
+          } else {
+            var templateInput = document.querySelector(".motivation-template[data-task-index=\"" + motivationTaskIndex + "\"]");
+            var placeholder = "{" + bindingName + "}";
+            var templateStart = templateInput.selectionStart == null ? templateInput.value.length : templateInput.selectionStart;
+            var templateEnd = templateInput.selectionEnd == null ? templateInput.value.length : templateInput.selectionEnd;
+            templateInput.value = templateInput.value.slice(0, templateStart) + placeholder + templateInput.value.slice(templateEnd);
+            motivationTask.motivationTemplate = templateInput.value;
+            markConfigChanged();
+            templateInput.focus();
+            templateInput.setSelectionRange(templateStart + placeholder.length, templateStart + placeholder.length);
+            updateTaskPreviews(motivationTaskIndex);
+          }
+        }
+        if (action === "toggle-group") {
+          var groupKey = button.getAttribute("data-group");
+          openAction(groupKey, groups[groupKey].status === "online" ? "offline" : "online", "list");
+        }
+        if (action === "confirm-action") confirmAction();
+      });
+
+      document.addEventListener("input", function (event) {
+        if (!editorDraft || isEditorOnline()) return;
+        var target = event.target;
+        if (target.id === "management-name") { editorDraft.name = target.value; markConfigChanged(); }
+        if (target.id === "group-title-key") { editorDraft.groupTitleKey = target.value; markConfigChanged(); }
+        if (target.id === "group-desc-key") { editorDraft.groupDescKey = target.value; markConfigChanged(); }
+        if (target.id === "group-motivation-key" && editorDraft.type === "NEW_MERCHANT") {
+          normalizeGroupPresentation(editorDraft).motivationKey = target.value;
+          markConfigChanged();
+          var groupKeyState = document.querySelector("[data-key-state=\"group-presentation-key\"]");
+          if (groupKeyState) { groupKeyState.textContent = "待校验"; groupKeyState.className = "key-state"; }
+          updateGroupPresentationPreview();
+        }
+        if (target.id === "group-motivation-template" && editorDraft.type === "NEW_MERCHANT") {
+          normalizeGroupPresentation(editorDraft).motivationTemplate = target.value;
+          markConfigChanged();
+          updateGroupPresentationPreview();
+        }
+        if (target.classList.contains("group-state-key") && editorDraft.type === "NEW_MERCHANT") {
+          var groupState = target.getAttribute("data-state");
+          normalizeGroupPresentation(editorDraft).statusLabelKeys[groupState] = target.value;
+          markConfigChanged();
+          var groupStateKeyState = document.querySelector("[data-group-state-key-state=\"" + groupState + "\"]");
+          if (groupStateKeyState) { groupStateKeyState.textContent = "待校验"; groupStateKeyState.className = "key-state"; }
+          updateGroupPresentationPreview();
+        }
+        if (target.id === "group-completed-task-count" && editorDraft.type === "NEW_MERCHANT") {
+          normalizeGroupPresentation(editorDraft).simulatedCompletedTaskCount = target.value;
+          updateGroupPresentationPreview();
+        }
+        if (target.id === "task-window-remaining-days" && editorDraft.type === "NEW_MERCHANT") {
+          normalizeGroupPresentation(editorDraft).simulatedTaskRemainingDays = target.value;
+          updateGroupPresentationPreview();
+        }
+        if (target.id === "benefit-remaining-days" && editorDraft.type === "NEW_MERCHANT") {
+          normalizeGroupPresentation(editorDraft).simulatedBenefitRemainingDays = target.value;
+          updateGroupPresentationPreview();
+        }
+        if (target.id === "group-title-key" || target.id === "group-desc-key") {
+          var state = document.querySelector("[data-key-state=\"" + target.id + "\"]");
+          if (state) { state.textContent = "待校验"; state.className = "key-state"; }
+        }
+        if (target.classList.contains("scope-value") || target.classList.contains("scope-value2")) {
+          var scopeIndex = Number(target.getAttribute("data-index"));
+          editorDraft.scope[scopeIndex][target.classList.contains("scope-value2") ? "value2" : "value"] = target.value;
+          markScopeChanged();
+        }
+        if (target.classList.contains("task-field")) {
+          var taskIndex = Number(target.getAttribute("data-task-index"));
+          var field = target.getAttribute("data-task-field");
+          editorDraft.tasks[taskIndex][field] = target.value;
+          markConfigChanged();
+          if (target.classList.contains("i18n-input")) markTaskKeyPending(target);
+          if (field === "ctaUrl") validateKeys(false);
+          if (field === "motivationKey" || field === "ctaLabelKey" || field === "ctaUrl") updateTaskPreviews(taskIndex);
+        }
+        if (target.classList.contains("task-rule-target") || target.classList.contains("task-rule-current")) {
+          var ti = Number(target.getAttribute("data-task-index"));
+          var ri = Number(target.getAttribute("data-rule-index"));
+          editorDraft.tasks[ti].rules[ri][target.classList.contains("task-rule-target") ? "target" : "current"] = target.value;
+          if (target.classList.contains("task-rule-target")) markConfigChanged();
+          updateTaskPreviews(ti);
+        }
+        if (target.classList.contains("motivation-template")) {
+          var templateTaskIndex = Number(target.getAttribute("data-task-index"));
+          var templateTask = editorDraft.tasks[templateTaskIndex];
+          normalizeTaskMotivation(templateTask);
+          templateTask.motivationTemplate = target.value;
+          markConfigChanged();
+          updateTaskPreviews(templateTaskIndex);
+        }
+        if (target.classList.contains("motivation-binding-name")) {
+          var bindingTaskIndex = Number(target.getAttribute("data-task-index"));
+          var bindingNameIndex = Number(target.getAttribute("data-binding-index"));
+          var bindingTask = editorDraft.tasks[bindingTaskIndex];
+          var previousBindingName = bindingTask.motivationBindings[bindingNameIndex].name;
+          bindingTask.motivationBindings[bindingNameIndex].name = target.value;
+          if (bindingTask.motivationPluralSelector === previousBindingName) bindingTask.motivationPluralSelector = target.value;
+          markConfigChanged();
+          updateTaskPreviews(bindingTaskIndex);
+        }
+      });
+
+      document.addEventListener("change", function (event) {
+        if (!editorDraft || isEditorOnline()) return;
+        var target = event.target;
+        if (target.classList.contains("scope-field")) {
+          var index = Number(target.getAttribute("data-index"));
+          var field = fieldFor(target.value);
+          editorDraft.scope[index] = {field:field.code, operator:scopeOperators(field)[0], value:"", value2:""};
+          markScopeChanged();
+          renderScopeRows();
+        }
+        if (target.classList.contains("scope-operator")) {
+          var opIndex = Number(target.getAttribute("data-index"));
+          editorDraft.scope[opIndex].operator = target.value;
+          editorDraft.scope[opIndex].value2 = "";
+          markScopeChanged();
+          renderScopeRows();
+        }
+        if (target.classList.contains("task-rule-metric")) {
+          var taskIndex = Number(target.getAttribute("data-task-index"));
+          var ruleIndex = Number(target.getAttribute("data-rule-index"));
+          var metric = taskMetricFor(target.value);
+          var rule = editorDraft.tasks[taskIndex].rules[ruleIndex];
+          rule.metric = metric.code;
+          rule.operator = taskOperators(metric)[0];
+          rule.target = metric.type === "date" ? "2026-08-23" : "1";
+          rule.current = metric.type === "date" ? "2026-08-22" : "0";
+          markConfigChanged();
+          renderTasks();
+        }
+        if (target.classList.contains("task-rule-op")) {
+          var ti = Number(target.getAttribute("data-task-index"));
+          var ri = Number(target.getAttribute("data-rule-index"));
+          editorDraft.tasks[ti].rules[ri].operator = target.value;
+          markConfigChanged();
+          updateTaskPreviews(ti);
+        }
+        if (target.classList.contains("task-mock-state")) {
+          var stateIndex = Number(target.getAttribute("data-task-index"));
+          editorDraft.tasks[stateIndex].mockState = target.value;
+          updateTaskPreviews(stateIndex);
+        }
+        if (target.id === "group-presentation-state" && editorDraft.type === "NEW_MERCHANT") {
+          normalizeGroupPresentation(editorDraft).simulatedState = target.value;
+          updateGroupPresentationPreview();
+        }
+        if (target.classList.contains("motivation-binding-source")) {
+          var sourceTaskIndex = Number(target.getAttribute("data-task-index"));
+          var sourceBindingIndex = Number(target.getAttribute("data-binding-index"));
+          editorDraft.tasks[sourceTaskIndex].motivationBindings[sourceBindingIndex].source = target.value;
+          markConfigChanged();
+          renderTasks();
+        }
+        if (target.classList.contains("motivation-plural-selector")) {
+          var pluralTaskIndex = Number(target.getAttribute("data-task-index"));
+          editorDraft.tasks[pluralTaskIndex].motivationPluralSelector = target.value;
+          markConfigChanged();
+          updateTaskPreviews(pluralTaskIndex);
+        }
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") closeModals();
+      });
+
+      updateList();
+      showPage("list");
+    })();
+  </script>
+</body>
+</html>
